@@ -98,9 +98,21 @@ def test_prompt_jump_mode_withdraws_rod_and_clamps_at_100():
     reactor = DUNEReactor(tstep=0.01)
     reactor.S[9] = 50.0
     reactor.togglePromptJumpMode(True)
-    assert reactor.S[9] == pytest.approx(56.0)
+    assert reactor.S[9] == pytest.approx(52.0)
     assert reactor.hrate == 0.0
 
-    reactor.S[9] = 98.0
+    reactor.S[9] = 99.0
     reactor.togglePromptJumpMode(True)
     assert reactor.S[9] == pytest.approx(100.0)
+
+
+def test_coolant_ramp_rate_is_timestep_consistent():
+    r_coarse = DUNEReactor(tstep=0.02)
+    r_fine = DUNEReactor(tstep=0.005)
+    r_coarse.coolantSetPoint = 400.0e3
+    r_fine.coolantSetPoint = 400.0e3
+    for _ in range(50):  # 1.0 s
+        r_coarse._DUNEReactor__controlCoolantRate()
+    for _ in range(200):  # 1.0 s
+        r_fine._DUNEReactor__controlCoolantRate()
+    assert r_coarse.mdotC == pytest.approx(r_fine.mdotC, rel=1e-2)

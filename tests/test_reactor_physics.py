@@ -51,10 +51,18 @@ def test_qfuel_scales_linearly_with_neutron_density():
 def test_rod_worth_properties():
     assert rp.intRodWorth(50.0, 50.0) == pytest.approx(0.0)
     total_worth = rp.intRodWorth(0.0, 100.0)
-    assert total_worth > 0.0
+    assert total_worth == pytest.approx(rp.ROD_WORTH_TOTAL)
     assert rp.intRodWorth(0.0, 50.0) == pytest.approx(rp.intRodWorth(50.0, 100.0))
     assert rp.diffRodWorth(50.0) > rp.diffRodWorth(10.0)
     assert rp.diffRodWorth(25.0) == pytest.approx(rp.diffRodWorth(75.0))
+
+
+def test_prompt_critical_dollar_scaling():
+    # At reactivity = $1.00 (prompt critical), prompt term beta*(1-1)/Lamb vanishes,
+    # leaving only delayed precursors + source.
+    s = _fresh_state(n=1e8)
+    expected = np.sum(rp.lambda_i * s[1:7]) + rp.S_source
+    assert rp.dndt(s, 0.0, reactivity=1.0) == pytest.approx(expected)
 
 
 def test_reactivity_components_and_signs():

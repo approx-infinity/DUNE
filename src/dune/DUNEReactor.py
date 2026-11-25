@@ -14,6 +14,7 @@
 import csv
 import os
 import sys
+import threading
 import time
 from datetime import datetime
 
@@ -45,6 +46,8 @@ class CalcFrame(gui.MyFrame1):
 
         # Initialize connection to arduino if possible
         self.ser = initSerial()
+        self._arduino_lock = threading.Lock()
+        self._arduino_sending = False
 
         # Obtain an instance of the lego reactor class
         self.duneReactor = rct.DUNEReactor(tstep=0.005)
@@ -151,8 +154,8 @@ class CalcFrame(gui.MyFrame1):
             zoomPercentage = 0.02
         plotMask = int(zoomPercentage * len(self.data[0]))
 
-        # Plot the data
-        xdata = np.array(np.array(range(plotMask)) / float(plotMask)) * self.duneReactor.maxTime * zoomPercentage
+        # Plot the data using actual simulation timestamps
+        xdata = self.data[0][-plotMask:]
         pwrdata = qFuel(self.data[1][0, :][-plotMask:]) / 1.e6
         fuelTdata = self.data[1][2, :][-plotMask:]
         coolTdata = self.data[1][3, :][-plotMask:]
@@ -278,8 +281,8 @@ class CalcFrame(gui.MyFrame1):
         self.promptCriticalToggle = not self.promptCriticalToggle
         self.duneReactor.togglePromptJumpMode(bool(self.promptCriticalToggle))
         if self.promptCriticalToggle:
-            print("WARNING: Prompt Jump Mode ACTIVATED - Inserting ~$0.003 reactivity")
-            print("Control rod withdrawn instantly (rod position increased by 6%)")
+            print("WARNING: Prompt Jump Mode ACTIVATED - Inserting positive step reactivity")
+            print("Control rod withdrawn instantly (rod position increased by 2%)")
         else:
             print("Prompt Jump Mode DEACTIVATED")
 
@@ -333,46 +336,41 @@ class CalcFrame(gui.MyFrame1):
             # Display current reactor coolant flow rate in kg/s
             self.coolantBox.SetValue(str(round(self.duneReactor.mdotC / 1.e3, 2)))
     def writeToArduino(self):
-        """ write rod and power out to arduino if connected """
-        if self.ser:
-            # rod % withdrawn ranges stored in S[9] from 0 to 100
-            rodWriteOut = abs((self.duneReactor.S[9] / 50.) * 160.)
-            if rodWriteOut < 5.0:
-                rodWriteOut = 5.0
-            elif rodWriteOut > 140.0:
-                rodWriteOut = 140.
-            self.ser.write(("r" + str(rodWriteOut)).encode())
-            time.sleep(0.1)  # arduino needs time to adjust motor position
+        """Write rod, power, coolant, and SCRAM status to Arduino without blocking the GUI thread."""
+        if not self.ser or self._arduino_sending:
+            return
+        rod_pos = self.duneReactor.S[9]
+        power_mw = qFuel(self.duneReactor.S[0]) / 1.e6
+        flow_gs = self.duneReactor.mdotC
+        scram_active = self.duneReactor.scramToggle
 
-            # compute output voltage to blue LED
-            maxPwr = 600.  # if pwr in [MW] greater than this value, set max bulb brightness
-            normPwr = abs(qFuel(self.duneReactor.S[0]) / 1.e6 / maxPwr)
-            # normPwr ranges from 0 to 255
-            normPwr = 250. * normPwr
-            if normPwr >= 250:
-                normPwr = 250
-            self.ser.write(("p" + str(int(normPwr))).encode())
-            time.sleep(0.1)
+        def _send():
+            with self._arduino_lock:
+                self._arduino_sending = True
+                try:
+                    rodWriteOut = min(max(abs((rod_pos / 50.) * 160.), 5.0), 140.0)
+                    self.ser.write(("r" + str(rodWriteOut)).encode())
+                    time.sleep(0.1)  # arduino needs time to adjust motor position
 
-            # send coolant flow control to motor (case 'c')
-            # Map coolant flow rate (g/s) to motor speed (20-180)
-            minFlow = 200.e3  # 200 kg/s = 200000 g/s minimum
-            maxFlow = 1200.e3  # 1200 kg/s = 1200000 g/s maximum
-            currentFlow = self.duneReactor.mdotC
-            # Clamp flow to valid range
-            if currentFlow < minFlow:
-                currentFlow = minFlow
-            elif currentFlow > maxFlow:
-                currentFlow = maxFlow
-            # Map to motor speed range (20-180)
-            motorSpeed = int(20 + (currentFlow - minFlow) / (maxFlow - minFlow) * 160)
-            self.ser.write(("c" + str(motorSpeed)).encode())
-            time.sleep(0.1)
+                    maxPwr = 600.
+                    normPwr = min(250. * abs(power_mw / maxPwr), 250.0)
+                    self.ser.write(("p" + str(int(normPwr))).encode())
+                    time.sleep(0.1)
 
-            # send scram status to red RGB LED (stays on while scram is active)
-            scramValue = 1 if self.duneReactor.scramToggle else 0
-            self.ser.write(("s" + str(int(scramValue))).encode())
-            time.sleep(0.1)
+                    minFlow = 200.e3
+                    maxFlow = 1200.e3
+                    currentFlow = min(max(flow_gs, minFlow), maxFlow)
+                    motorSpeed = int(20 + (currentFlow - minFlow) / (maxFlow - minFlow) * 160)
+                    self.ser.write(("c" + str(motorSpeed)).encode())
+                    time.sleep(0.1)
+
+                    scramValue = 1 if scram_active else 0
+                    self.ser.write(("s" + str(int(scramValue))).encode())
+                    time.sleep(0.1)
+                finally:
+                    self._arduino_sending = False
+
+        threading.Thread(target=_send, daemon=True).start()
 
     def initCSVLogging(self):
         """Initialize CSV file for logging simulation data"""

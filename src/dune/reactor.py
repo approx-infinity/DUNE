@@ -61,6 +61,9 @@ class DUNEReactor(object):
         self.coolantCtrl = False
         self.scramToggle = False
         self.promptCriticalMode = False
+        self.pidBias = 0.0
+        self.pidIntegral = 0.0
+        self._prevError = None
         # For Storage/Plotting (store key variables)
         self.maxTime = 100.  # maximum time storage history [s]
         dataStorLength = int(self.maxTime / self.tstep)
@@ -132,7 +135,7 @@ class DUNEReactor(object):
             self.hrate = rodRate
 
     def setRodPosition(self, rodPos):
-        self.rodSetPoint = rodPos
+        self.rodSetPoint = float(np.clip(rodPos, 0.0, 100.0))
 
     def setCoolantRate(self, mdotCin):
         self.coolantSetPoint = mdotCin
@@ -165,14 +168,9 @@ class DUNEReactor(object):
         self.coolantSetPoint = minFlowRate + (maxFlowRate - minFlowRate) * normPwr
 
     def __controlCoolantRate(self):
-        diff = (self.coolantSetPoint - self.mdotC) / 10.
-        fnDiff = np.tanh(1.0 * abs(diff))  # Relax control rod into position
-        if self.coolantSetPoint > self.mdotC:
-            self.mdotC += 1. / self.tstep * fnDiff
-        elif self.coolantSetPoint < self.mdotC:
-            self.mdotC -= 1. / self.tstep * fnDiff
-        else:
-            pass
+        diff = self.coolantSetPoint - self.mdotC
+        max_step = 50.e3 * self.tstep  # max ramp rate: 50 kg/s per second
+        self.mdotC += float(np.clip(diff / 2.0, -max_step, max_step))
 
     def togglePwrCtrl(self, pwrSet, pwrCtrlToggle=True):
         """
@@ -181,24 +179,28 @@ class DUNEReactor(object):
         self.pwrSet = pwrSet
         self.pwrCtrl = pwrCtrlToggle
         self.pidBias = 0.0
+        self.pidIntegral = 0.0
+        self._prevError = None
         self.hrate = 0.0
 
     def __controlPID(self):
-        maxRate = 0.60  # maxumum rod movement rate in %/s
-        Kp = 0.0100000   # Proportional tunable const
-        Ki = 0.0001000  # Intergral tunable const
-        Kd = 0.0001000  # Derivitive tunable const
-        currentpwr = qFuel(self.S[0]) / 1.e6
-        errorFn = self.pwrSet - qFuel(self.storVals[0, :]) / 1.e6
-        errorIntegral = np.sum(errorFn[-100:])  # base integral error on past 100 values
-        errorDerivative = (errorFn[-1] - errorFn[-2]) / (self.tstep)
-        if hasattr(self, 'pwrSet'):
-            pidOut = self.pidBias + Kp * (self.pwrSet - currentpwr) + Ki * errorIntegral + Kd * errorDerivative
-            self.hrate = pidOut
-            if abs(self.hrate) > maxRate:
-                self.hrate = maxRate * (self.hrate / abs(self.hrate))
-        else:
+        maxRate = 0.60  # maximum rod movement rate in %/s
+        Kp = 0.005
+        Ki = 0.0005
+        Kd = 0.002
+        if not hasattr(self, 'pwrSet'):
             self.togglePwrCtrl(qFuel(self.S[0]) / 1.e6)
+            return
+        currentpwr = qFuel(self.S[0]) / 1.e6
+        error = self.pwrSet - currentpwr
+        self.pidIntegral = float(np.clip(self.pidIntegral + error * self.tstep, -500.0, 500.0))
+        if self._prevError is None:
+            errorDerivative = 0.0
+        else:
+            errorDerivative = (error - self._prevError) / self.tstep
+        self._prevError = error
+        pidOut = self.pidBias + Kp * error + Ki * self.pidIntegral + Kd * errorDerivative
+        self.hrate = float(np.clip(pidOut, -maxRate, maxRate))
 
     def __rodCtrl(self):
         diff = self.S[9] - self.rodSetPoint
@@ -219,16 +221,14 @@ class DUNEReactor(object):
     def togglePromptJumpMode(self, promptCriticalToggle=True):
         """
         Toggle Prompt Jump Mode.
-        When enabled, instantly inserts ~$0.003 reactivity by quickly
-        withdrawing the control rod (similar to reverse SCRAM).
+        When enabled, instantly inserts ~$0.31 reactivity (near midplane) by quickly
+        withdrawing the control rod by 2% (remaining well below prompt critical $1.00).
         Automatic SCRAM remains enabled.
         WARNING: This is for educational demonstration only!
         """
         self.promptCriticalMode = promptCriticalToggle
         if promptCriticalToggle:
-            # Instantly withdraw rod by ~6% to insert ~$0.003 reactivity
-            # (with $0.10 total rod worth, 6% withdrawal near midplane ≈ $0.003)
-            newPos = min(self.S[9] + 6.0, 100.0)
+            newPos = min(self.S[9] + 2.0, 100.0)
             self.S[9] = newPos
             self.hrate = 0.0  # Stop any ongoing rod movement
 

@@ -11,7 +11,7 @@ lambda_i = np.array([0.0124, 0.0305, 0.111, 0.301, 1.14, 3.01])  # decay constan
 beta = np.sum(beta_i)  # total delayed neutron fraction = 0.0065
 Lamb = 10.e-5  # average neutron lifetime [s]
 
-v = 2200.e3  # neutron velocity cm/s
+v = 2.2e5  # thermal neutron velocity [cm/s] (2200 m/s)
 Ef = 3.204e-11  # energy per fission [J]
 Sigma_f = 0.0065  # Macrosopic fission cross section in reactor [1/cm]
 Vr = 3.e6  # reactor volumue [cc]
@@ -23,7 +23,8 @@ hc = 1.    # W/cm^2 * K avg heat transfer coeff between fuel and water
 Ac = 4.e5  # cm^2  fuel to coolant contact area
 Tin = 450.  # K coolant inlet temperature
 
-alphaT = -0.007 * 1.e-5 / beta  # pcm / K / beta  reactivity per kelvin
+# Fuel Doppler reactivity feedback coefficient [$/K] (~ -2.0 pcm/K)
+alphaT = -2.0e-5 / beta
 
 # Number of delayed neutron groups
 NUM_GROUPS = 6
@@ -33,14 +34,13 @@ NUM_GROUPS = 6
 # Typical startup source: ~1e3 to 1e6 n/cm^3/s
 S_source = 1.0e5  # neutron source rate [n/cm^3/s]
 
-# Control rod worth scaling factor for $0.10 total worth
-ROD_WORTH_SCALING = 0.01021
+# Total control rod worth [$] (10.0 dollars from fully inserted to fully withdrawn)
+ROD_WORTH_TOTAL = 10.0
 
-# Excess reactivity of fresh fuel ($ dollars)
-# This represents the excess reactivity built into fresh fuel to compensate for burnup
-# Rods must be inserted to compensate: at rod=0, reactor is subcritical
-# At 50% rod withdrawal, reactor reaches criticality (sinusoidal worth curve)
-RHO_EXCESS = 0.05  # $0.05 excess reactivity with fresh fuel
+# Excess reactivity of fresh fuel [$]
+# Rods must be inserted to compensate: at rod=0%, reactor is subcritical (-$5.0)
+# At 50% rod withdrawal (cold), reactor reaches criticality (sinusoidal worth curve)
+RHO_EXCESS = 5.0  # $5.00 excess reactivity with fresh fuel
 
 # Xenon-135 and Iodine-135 parameters
 gamma_I = 0.061  # I-135 yield per fission (direct)
@@ -112,8 +112,8 @@ def dndt(S, t, reactivity):
     """
     # Sum contributions from all delayed neutron groups
     delayed_contribution = np.sum(lambda_i * S[1:7])
-    # Point kinetics equation with external source
-    ndot = (reactivity - beta) / Lamb * S[0] + delayed_contribution + S_source
+    # Point kinetics equation with external source (reactivity is in Dollars: rho = reactivity * beta)
+    ndot = beta * (reactivity - 1.0) / Lamb * S[0] + delayed_contribution + S_source
     if S[0] <= 0. and ndot < 0.:
         return 0.
     else:
@@ -145,13 +145,14 @@ def dIdt(S, t):
     """
     n = S[0]  # neutron density
     I = S[10]  # I-135 concentration
-    
-    # Production from fission: gamma_I * Sigma_f * flux
-    production = gamma_I * Sigma_f * (eta * n)
-    
+    phi = eta * n * v  # neutron flux [n/cm^2-s]
+
+    # Production from fission: gamma_I * Sigma_f * phi
+    production = gamma_I * Sigma_f * phi
+
     # Decay: lambda_I * I
     decay = lambda_I * I
-    
+
     return production - decay
 
 
@@ -165,19 +166,20 @@ def dXdt(S, t):
     n = S[0]  # neutron density
     I = S[10]  # I-135 concentration
     X = S[11]  # Xe-135 concentration
-    
+    phi = eta * n * v  # neutron flux [n/cm^2-s]
+
     # Direct production from fission
-    direct_production = gamma_X * Sigma_f * (eta * n)
-    
+    direct_production = gamma_X * Sigma_f * phi
+
     # Production from I-135 decay
     from_iodine = lambda_I * I
-    
+
     # Decay
     decay = lambda_X * X
-    
+
     # Neutron absorption (burnout)
-    burnout = sigma_aX * (eta * n) * X
-    
+    burnout = sigma_aX * phi * X
+
     return direct_production + from_iodine - decay - burnout
 
 
@@ -189,13 +191,14 @@ def dNddt(S, t):
     """
     n = S[0]  # neutron density
     Nd = S[12]  # Nd-149 concentration
-    
+    phi = eta * n * v  # neutron flux [n/cm^2-s]
+
     # Production from fission
-    production = gamma_Nd * Sigma_f * (eta * n)
-    
+    production = gamma_Nd * Sigma_f * phi
+
     # Decay to Pm-149
     decay = lambda_Nd * Nd
-    
+
     return production - decay
 
 
@@ -209,16 +212,17 @@ def dPmdt(S, t):
     n = S[0]  # neutron density
     Nd = S[12]  # Nd-149 concentration
     Pm = S[13]  # Pm-149 concentration
-    
+    phi = eta * n * v  # neutron flux [n/cm^2-s]
+
     # Production from Nd-149 decay
     from_neodymium = lambda_Nd * Nd
-    
+
     # Decay to Sm-149
     decay = lambda_Pm * Pm
-    
+
     # Neutron absorption
-    absorption = sigma_aPm * (eta * n) * Pm
-    
+    absorption = sigma_aPm * phi * Pm
+
     return from_neodymium - decay - absorption
 
 
@@ -232,13 +236,14 @@ def dSmdt(S, t):
     n = S[0]  # neutron density
     Pm = S[13]  # Pm-149 concentration
     Sm = S[14]  # Sm-149 concentration
-    
+    phi = eta * n * v  # neutron flux [n/cm^2-s]
+
     # Production from Pm-149 decay
     from_promethium = lambda_Pm * Pm
-    
+
     # Neutron absorption (burnout) - only removal mechanism
-    burnout = sigma_aSm * (eta * n) * Sm
-    
+    burnout = sigma_aSm * phi * Sm
+
     return from_promethium - burnout
 
 
@@ -344,7 +349,7 @@ def dTfdt(S, t, mdotC):
     # Temperature-dependent UO2 heat capacity (J/g*K)
     T_fuel = S[7]  # fuel temperature at index 7
     CpUO2 = 0.2455 + 5.86e-5 * (T_fuel - 273.15)  # temperature dependent
-    densityUO2 = 12.5  # g/cc
+    densityUO2 = 10.5  # g/cc (consistent with M_HM UO2 inventory)
     
     # Improved heat transfer coefficient using flow-dependent correlation
     # Dittus-Boelter-like correlation: h = h0 * (mdot/mdot0)^0.8
@@ -358,42 +363,37 @@ def dTfdt(S, t, mdotC):
 def dTcdt(S, t, mdotC):
     """
     Time derivative of water coolant with improved heat transfer.
-    Uses temperature-dependent properties.
+    Uses temperature-dependent properties and coolant volume fraction.
     """
     # Temperature-dependent water properties
     T_coolant = S[8]  # coolant temperature at index 8
-    CpH2O = 4.2 - 0.0005 * (T_coolant - 273.15)  # J/g*K (slightly temperature dependent)
-    densityH2O = 1.0  # g/cc (simplified, could add T-dependence)
+    CpH2O = 4.2 + 0.001 * (T_coolant - 273.15)  # J/g*K (pressurized liquid water)
+    densityH2O = 1.0  # g/cc
     
     # Use same improved heat transfer coefficient
     h0 = 1.5
     mdot0 = 1000.e3
     h = h0 * (mdotC / mdot0) ** 0.8
     
-    return (Ac * h * (S[7] - S[8]) + CpH2O * (Tin - S[8]) * mdotC) / (densityH2O * Vr * CpH2O)
+    return (Ac * h * (S[7] - S[8]) + CpH2O * (Tin - S[8]) * mdotC) / (densityH2O * VfH2O * Vr * CpH2O)
 
 
 def diffRodWorth(h):
     """
-    Improved differential control rod worth curve using cosine shape.
-    Total worth: $0.1 from fully inserted to fully withdrawn
-    h is fractional height: h=0 is fully inserted, h=100 is fully withdrawn
-    delta_h * R(h) = reactivity change
+    Differential control rod worth curve using sinusoidal shape [$/%].
+    Total worth: ROD_WORTH_TOTAL ($) from fully inserted (0%) to fully withdrawn (100%).
     """
-    scalingFac = ROD_WORTH_SCALING * 1.e-5 / beta
-    return scalingFac * np.sin(np.pi * h / 100.0) * 100.0
+    return ROD_WORTH_TOTAL * (np.pi / 200.0) * np.sin(np.pi * h / 100.0)
 
 
 def intRodWorth(h1, h2):
     """
     Integral control rod worth curve.
-    Returns reactivity in dollars ($/Beta)
-    Total worth: $0.1 from fully inserted to fully withdrawn
+    Returns reactivity in dollars ($).
+    Total worth: ROD_WORTH_TOTAL ($) from fully inserted (0%) to fully withdrawn (100%).
     """
-    scalingFac = ROD_WORTH_SCALING * 1.e-5 / beta
-
     def integral(h):
-        return -100.0 * scalingFac * (100.0 / np.pi) * np.cos(np.pi * h / 100.0)
+        return -0.5 * ROD_WORTH_TOTAL * np.cos(np.pi * h / 100.0)
 
     return integral(h2) - integral(h1)
 
@@ -410,10 +410,10 @@ def rho(S, t, hrate, deltaT):
     
     # Control rod reactivity
     # Physical interpretation:
-    #   - RHO_EXCESS = core excess reactivity with NO rods inserted ($0.05)
+    #   - RHO_EXCESS = core excess reactivity with NO rods inserted ($5.0)
     #   - intRodWorth(S[9], 100) = rod worth from current position to fully withdrawn
-    #   - At h=100 (fully withdrawn): rho_rod = RHO_EXCESS - 0 = +$0.05
-    #   - At h=0 (fully inserted): rho_rod = RHO_EXCESS - $0.1 = -$0.05 (subcritical)
+    #   - At h=100 (fully withdrawn): rho_rod = RHO_EXCESS - 0 = +$5.0
+    #   - At h=0 (fully inserted): rho_rod = RHO_EXCESS - $10.0 = -$5.0 (subcritical)
     rho_rod = RHO_EXCESS - intRodWorth(S[9], 100.)
     
     # Xenon-135 poisoning reactivity (always negative)
