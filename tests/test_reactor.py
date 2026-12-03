@@ -15,8 +15,8 @@ def test_package_metadata():
 
 def test_initial_state_dimensions_and_defaults():
     reactor = DUNEReactor(tstep=0.01)
-    assert len(reactor.S) == 20
-    assert reactor.storVals.shape[0] == 13
+    assert len(reactor.S) == 23
+    assert reactor.storVals.shape[0] == 15
     assert reactor.storVals.shape[1] == len(reactor.time)
     assert reactor.S[9] == 0.0  # Rods start fully inserted
     assert reactor.reactivity < 0.0  # Subcritical at shutdown
@@ -116,3 +116,36 @@ def test_coolant_ramp_rate_is_timestep_consistent():
     for _ in range(200):  # 1.0 s
         r_fine._DUNEReactor__controlCoolantRate()
     assert r_coarse.mdotC == pytest.approx(r_fine.mdotC, rel=1e-2)
+
+
+def test_speed_multiplier_scales_simulated_time_and_xenon_buildup():
+    reactor = DUNEReactor(tstep=0.005)
+    with pytest.raises(ValueError):
+        reactor.setSpeedMultiplier(0)
+
+    reactor.setSpeedMultiplier(1000)
+    reactor.S[9] = 60.0
+    reactor.setRodPosition(60.0)
+    t_start = reactor.t[-1]
+    for _ in range(100):  # 100 * 5 s = 500 s simulated
+        reactor.timeStep()
+    assert reactor.t[-1] - t_start == pytest.approx(500.0)
+    assert reactor.S[11] > 0.0  # Xenon-135 built up over accelerated run
+    assert np.all(np.isfinite(reactor.S))
+
+
+def test_post_scram_decay_heat_persists():
+    from dune.reactorPhysics import DECAY_HEAT_FRACTIONS, qDecay, qTotal
+
+    reactor = DUNEReactor(tstep=0.01)
+    # Place reactor at steady ~200 MW thermal state with equilibrium decay heat
+    reactor.S[0] = 3.6e9
+    reactor.S[1:7] = reactor.S[0] * 0.0065 / 0.1  # non-zero precursors
+    q_pre = qFuel(reactor.S[0], reactor.S[15], reactor.S[17])
+    reactor.S[20:23] = DECAY_HEAT_FRACTIONS * q_pre
+    reactor.S[9] = 60.0
+    reactor.SCRAM(True)
+    for _ in range(50):  # 0.5 s after SCRAM
+        reactor.timeStep()
+    assert qDecay(reactor.S) > 0.03 * q_pre
+    assert qTotal(reactor.S) > qFuel(reactor.S[0], reactor.S[15], reactor.S[17])

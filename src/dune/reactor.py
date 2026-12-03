@@ -4,6 +4,7 @@ import numpy as np
 from scipy import integrate
 
 from .reactorPhysics import (
+    DECAY_HEAT_FRACTIONS,
     N235_0,
     N238_0,
     N239Pu_0,
@@ -14,6 +15,8 @@ from .reactorPhysics import (
     beta_i,
     lambda_i,
     qFuel,
+    qDecay,
+    qTotal,
     reactorSystem,
     rho,
 )
@@ -21,38 +24,46 @@ from .reactorPhysics import (
 
 class DUNEReactor(object):
     """
-    Provides methods to interact with the point kenetics model.
+    Provides methods to interact with the point kinetics model.
     The reactor system state vector (with 6 delayed neutron groups, Xenon-135, Samarium-149 poisoning,
-    fuel isotope depletion, and burnup tracking):
-    S = [n, C1-C6, Tfuel, Tcoolant, rodPosition, I135, Xe135, Nd149, Pm149, Sm149, N235, N238, N239Pu, NFP, Burnup]
-    Total: 20 state variables
+    fuel isotope depletion, burnup tracking, and 3 decay-heat groups):
+    S = [n, C1-C6, Tfuel, Tcoolant, rodPosition, I135, Xe135, Nd149, Pm149, Sm149,
+         N235, N238, N239Pu, NFP, Burnup, D1, D2, D3]
+    Total: 23 state variables
     """
     def __init__(self, initialSystemState=None, tstep=0.01):
         """ Initialize reactor system state """
         if initialSystemState is None:
-            # Default: [n, C1-C6, Tfuel, Tcoolant, rodPosition, I135, Xe135, Nd149, Pm149, Sm149, N235, N238, N239Pu, NFP, Burnup]
             # Neutron population maintained by external source S_source
             # At subcritical equilibrium: n_eq ≈ S_source * Lamb / (beta - rho)
-            # The source provides continuous neutrons even at shutdown
             n0 = S_source * Lamb / beta  # Source-equilibrium neutron population at critical
             # Initialize precursors at equilibrium: C_i = beta_i * n / (lambda_i * Lamb)
             C_init = list(beta_i * n0 / (lambda_i * Lamb))
-            I0 = 0.0  # Start with no Iodine-135
-            X0 = 0.0  # Start with no Xenon-135
-            Nd0 = 0.0  # Start with no Neodymium-149
-            Pm0 = 0.0  # Start with no Promethium-149
-            Sm0 = 0.0  # Start with no Samarium-149
+            I0 = 0.0
+            X0 = 0.0
+            Nd0 = 0.0
+            Pm0 = 0.0
+            Sm0 = 0.0
             # Fuel isotope initial values
-            N235_init = N235_0  # Fresh fuel U-235 concentration
-            N238_init = N238_0  # Fresh fuel U-238 concentration
-            N239Pu_init = N239Pu_0  # No Pu-239 in fresh fuel
-            NFP_init = NFP_0  # No fission products in fresh fuel
-            B_init = 0.0  # Zero burnup for fresh fuel
-            initialSystemState = [n0] + C_init + [450., 450., 0., I0, X0, Nd0, Pm0, Sm0, N235_init, N238_init, N239Pu_init, NFP_init, B_init]
-        self.S = np.array(initialSystemState)
+            N235_init = N235_0
+            N238_init = N238_0
+            N239Pu_init = N239Pu_0
+            NFP_init = NFP_0
+            B_init = 0.0
+            q_init = qFuel(n0, N235_init, N239Pu_init)
+            D_init = list(DECAY_HEAT_FRACTIONS * q_init)
+            initialSystemState = (
+                [n0]
+                + C_init
+                + [450., 450., 0., I0, X0, Nd0, Pm0, Sm0, N235_init, N238_init, N239Pu_init, NFP_init, B_init]
+                + D_init
+            )
+        self.S = np.array(initialSystemState, dtype=float)
         self.reactivity = rho(self.S, 0, 0, 0)
+        self.base_tstep = tstep
         self.tstep = tstep
-        self.t = np.array([0, self.tstep])
+        self.speedMultiplier = 1
+        self.t = np.array([0.0, self.tstep])
         self.hrate = 0.0  # rod movement rate [% / s]
         self.rodSetPoint = 0.0  # initial rod setpoint [%]
         self.mdotC = 200.e3  # coolant flow rate [g / s]
@@ -66,29 +77,74 @@ class DUNEReactor(object):
         self._prevError = None
         # For Storage/Plotting (store key variables)
         self.maxTime = 100.  # maximum time storage history [s]
-        dataStorLength = int(self.maxTime / self.tstep)
+        dataStorLength = int(self.maxTime / self.base_tstep)
         self.time = np.zeros(dataStorLength)
-        # Store: n, sum(precursors), Tfuel, Tcoolant, rodPosition, reactivity, Xe135, Sm149, N235, N238, N239Pu, NFP, Burnup
-        # Pre-fill with initial values so plots don't show zeros at start
-        initial_store = np.array([self.S[0], np.sum(self.S[1:7]), 
-                                   self.S[7], self.S[8], self.S[9], self.reactivity, 
-                                   self.S[11], self.S[14], self.S[15], self.S[16], self.S[17], self.S[18], self.S[19]])
+        self.validPoints = 1
+        # Store: n, sum(precursors), Tfuel, Tcoolant, rodPosition, reactivity, Xe135, Sm149,
+        #        N235, N238, N239Pu, NFP, Burnup, TotalPower[W], DecayHeat[W]
+        initial_store = np.array([
+            self.S[0], np.sum(self.S[1:7]),
+            self.S[7], self.S[8], self.S[9], self.reactivity,
+            self.S[11], self.S[14], self.S[15], self.S[16], self.S[17], self.S[18], self.S[19],
+            qTotal(self.S), qDecay(self.S),
+        ])
         self.storVals = np.tile(initial_store.reshape(-1, 1), (1, dataStorLength))
 
-    def timeStep(self):
-        """ Step reactor system forward in time """
+    def setSpeedMultiplier(self, multiplier):
+        """Set simulation time-acceleration factor (e.g. 1, 10, 100, 1000)."""
+        if multiplier < 1:
+            raise ValueError("Speed multiplier must be >= 1")
+        self.speedMultiplier = int(multiplier)
+
+    def _singleStep(self, dt):
+        """Advance the reactor ODE system by a single substep of duration `dt`."""
+        self.tstep = dt
+        curr_t = self.t[-1]
+        step_span = np.array([curr_t, curr_t + dt])
         self.__preStep()
-        self.S = integrate.odeint(reactorSystem, self.S, self.t,
-                                  args=(self.hrate, self.tstep, self.mdotC))[-1]
+        # Scale absolute tolerance per component so large isotope densities (e.g. N238 ~ 1e22)
+        # do not exceed float64 precision in lsoda.
+        atol = np.maximum(1e-8 * np.abs(self.S), 1e-6)
+        self.S = integrate.odeint(
+            reactorSystem,
+            self.S,
+            step_span,
+            args=(self.hrate, dt, self.mdotC),
+            rtol=1e-6,
+            atol=atol,
+            mxstep=2000,
+        )[-1]
         self.reactivity = rho(self.S, 0, 0, 0)
-        self.t += self.tstep
-        self.storVals = np.roll(self.storVals, -1, axis=1)
-        self.time = np.roll(self.time, -1)
+        self.t = step_span
+
+    def timeStep(self):
+        """Step reactor system forward in time according to `speedMultiplier`."""
+        total_dt = self.base_tstep * self.speedMultiplier
+        if self.speedMultiplier <= 1:
+            n_sub = 1
+        elif self.speedMultiplier <= 10:
+            n_sub = 2
+        elif self.speedMultiplier <= 100:
+            n_sub = 4
+        else:
+            n_sub = 4
+        sub_dt = total_dt / n_sub
+        for _ in range(n_sub):
+            self._singleStep(sub_dt)
+
+        self.storVals[:, :-1] = self.storVals[:, 1:]
+        self.time[:-1] = self.time[1:]
         self.time[-1] = self.t[-1]
-        # Store key values: [n, sum(C1-C6), Tfuel, Tcoolant, rodPosition, reactivity, Xe135, Sm149, N235, N238, N239Pu, NFP, Burnup]
-        self.storVals[:, -1] = np.array([self.S[0], np.sum(self.S[1:7]), 
-                                          self.S[7], self.S[8], self.S[9], self.reactivity, 
-                                          self.S[11], self.S[14], self.S[15], self.S[16], self.S[17], self.S[18], self.S[19]])
+        if self.validPoints < len(self.time):
+            self.validPoints += 1
+        # Store key values: [n, sum(C1-C6), Tfuel, Tcoolant, rodPosition, reactivity,
+        #                    Xe135, Sm149, N235, N238, N239Pu, NFP, Burnup, TotalPower, DecayHeat]
+        self.storVals[:, -1] = np.array([
+            self.S[0], np.sum(self.S[1:7]),
+            self.S[7], self.S[8], self.S[9], self.reactivity,
+            self.S[11], self.S[14], self.S[15], self.S[16], self.S[17], self.S[18], self.S[19],
+            qTotal(self.S), qDecay(self.S),
+        ])
 
     def __preStep(self):
         """
@@ -128,6 +184,7 @@ class DUNEReactor(object):
             pass
 
     def setTimeStep(self, tstep):
+        self.base_tstep = tstep
         self.tstep = tstep
 
     def setRodRate(self, rodRate):
@@ -151,10 +208,10 @@ class DUNEReactor(object):
 
     def __updateCoolantForPower(self):
         """
-        Automatically adjust coolant setpoint based on reactor power
+        Automatically adjust coolant setpoint based on total reactor thermal power.
         Maps power to coolant flow rate: low power ~ 200 kg/s, high power ~ 1200 kg/s
         """
-        currentPower = qFuel(self.S[0]) / 1.e6  # Power in MW
+        currentPower = qTotal(self.S) / 1.e6  # Power in MW
         maxPwr = 600.  # Maximum power for scaling
         
         # Normalize power (0 to 1)
@@ -189,9 +246,9 @@ class DUNEReactor(object):
         Ki = 0.0005
         Kd = 0.002
         if not hasattr(self, 'pwrSet'):
-            self.togglePwrCtrl(qFuel(self.S[0]) / 1.e6)
+            self.togglePwrCtrl(qTotal(self.S) / 1.e6)
             return
-        currentpwr = qFuel(self.S[0]) / 1.e6
+        currentpwr = qTotal(self.S) / 1.e6
         error = self.pwrSet - currentpwr
         self.pidIntegral = float(np.clip(self.pidIntegral + error * self.tstep, -500.0, 500.0))
         if self._prevError is None:
@@ -205,10 +262,11 @@ class DUNEReactor(object):
     def __rodCtrl(self):
         diff = self.S[9] - self.rodSetPoint
         fnDiff = np.tanh(1.0 * abs(diff))  # Relax control rod into position
+        max_rate = abs(diff) / max(self.tstep, 1e-6)  # Prevent overshoot on large time-accelerated steps
         if diff < 0.:
-            self.hrate = 0.5 * fnDiff
+            self.hrate = min(0.5 * fnDiff, max_rate)
         elif diff > 0.:
-            self.hrate = -0.5 * fnDiff
+            self.hrate = -min(0.5 * fnDiff, max_rate)
         else:
             self.hrate = 0.
 

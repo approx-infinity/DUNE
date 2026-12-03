@@ -21,12 +21,17 @@ def _fresh_state(
     N239Pu=rp.N239Pu_0,
     NFP=rp.NFP_0,
     burnup=0.0,
+    decay_groups=None,
 ):
     precursors = list(rp.beta_i * n / (rp.lambda_i * rp.Lamb))
+    if decay_groups is None:
+        q_init = rp.qFuel(n, N235, N239Pu)
+        decay_groups = list(rp.DECAY_HEAT_FRACTIONS * q_init)
     return np.array(
         [n]
         + precursors
-        + [T_fuel, T_coolant, rod, I135, Xe135, Nd149, Pm149, Sm149, N235, N238, N239Pu, NFP, burnup],
+        + [T_fuel, T_coolant, rod, I135, Xe135, Nd149, Pm149, Sm149, N235, N238, N239Pu, NFP, burnup]
+        + list(decay_groups),
         dtype=float,
     )
 
@@ -40,12 +45,31 @@ def test_delayed_neutron_constants():
     assert rp.S_source > 0.0
 
 
-def test_qfuel_scales_linearly_with_neutron_density():
+def test_qfuel_scales_with_neutron_density_and_fissile_isotopes():
     assert rp.qFuel(0.0) == 0.0
     q1 = rp.qFuel(1.0e8)
     q2 = rp.qFuel(2.0e8)
     assert q1 > 0.0
     assert q2 == pytest.approx(2.0 * q1)
+
+    # Coupling to N235 and N239Pu via macroSigmaF
+    assert rp.macroSigmaF(rp.N235_0, 0.0) == pytest.approx(rp.Sigma_f0)
+    assert rp.qFuel(1.0e8, 0.5 * rp.N235_0, 0.0) == pytest.approx(0.5 * q1)
+    assert rp.qFuel(1.0e8, rp.N235_0, 1.0e20) > q1
+
+
+def test_decay_heat_steady_state_and_post_scram():
+    s_steady = _fresh_state(n=1.0e10)
+    q_fiss = rp.qFuel(s_steady[0], s_steady[15], s_steady[17])
+    assert rp.DECAY_HEAT_TOTAL_FRAC == pytest.approx(0.065)
+    assert rp.qDecay(s_steady) == pytest.approx(0.065 * q_fiss)
+    assert rp.qTotal(s_steady) == pytest.approx(q_fiss)
+
+    # Immediately after shutdown (n -> 0), decay heat remains at ~6.5% of pre-shutdown power
+    s_shutdown = s_steady.copy()
+    s_shutdown[0] = 0.0
+    assert rp.qTotal(s_shutdown) == pytest.approx(0.065 * q_fiss)
+    assert rp.dDdt(s_shutdown, 0.0, 0) < 0.0
 
 
 def test_rod_worth_properties():
@@ -74,9 +98,11 @@ def test_reactivity_components_and_signs():
     assert rp.rho(s_withdrawn, 0.0, 0.0, 0.0) > rp.rho(s_mid, 0.0, 0.0, 0.0)
     assert rp.rho(s_mid, 0.0, 0.0, 0.0) > rp.rho(s_inserted, 0.0, 0.0, 0.0)
 
-    # Temperature feedback must be negative
-    s_hot = _fresh_state(rod=50.0, T_fuel=rp.Tin + 200.0)
-    assert rp.rho(s_hot, 0.0, 0.0, 0.0) < rp.rho(s_mid, 0.0, 0.0, 0.0)
+    # Fuel Doppler and moderator/coolant temperature feedbacks must both be negative
+    s_hot_fuel = _fresh_state(rod=50.0, T_fuel=rp.Tin + 200.0)
+    s_hot_coolant = _fresh_state(rod=50.0, T_coolant=rp.Tin + 100.0)
+    assert rp.rho(s_hot_fuel, 0.0, 0.0, 0.0) < rp.rho(s_mid, 0.0, 0.0, 0.0)
+    assert rp.rho(s_hot_coolant, 0.0, 0.0, 0.0) < rp.rho(s_mid, 0.0, 0.0, 0.0)
 
     # Fission product poisons must insert negative reactivity
     s_xe = _fresh_state(rod=50.0, Xe135=1e15)
@@ -94,7 +120,7 @@ def test_reactivity_components_and_signs():
 def test_kinetics_and_depletion_derivatives():
     s = _fresh_state(n=1e9)
     dS = rp.reactorSystem(s, 0.0, hrate=0.5, deltaT=0.01, mdotC=500.0e3)
-    assert len(dS) == 20
+    assert len(dS) == 23
     assert np.all(np.isfinite(dS))
 
     # Rod movement derivative equals hrate

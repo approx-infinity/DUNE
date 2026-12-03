@@ -13,7 +13,8 @@ Lamb = 10.e-5  # average neutron lifetime [s]
 
 v = 2.2e5  # thermal neutron velocity [cm/s] (2200 m/s)
 Ef = 3.204e-11  # energy per fission [J]
-Sigma_f = 0.0065  # Macrosopic fission cross section in reactor [1/cm]
+Sigma_f0 = 0.0065  # Fresh-fuel effective macroscopic fission cross-section [1/cm]
+Sigma_f = Sigma_f0  # Alias for fresh-fuel reference
 Vr = 3.e6  # reactor volumue [cc]
 Lc = Lamb * v  # mean nutron travel length in core [cm]
 VfFuel = 0.4
@@ -23,8 +24,10 @@ hc = 1.    # W/cm^2 * K avg heat transfer coeff between fuel and water
 Ac = 4.e5  # cm^2  fuel to coolant contact area
 Tin = 450.  # K coolant inlet temperature
 
-# Fuel Doppler reactivity feedback coefficient [$/K] (~ -2.0 pcm/K)
-alphaT = -2.0e-5 / beta
+# Reactivity temperature feedback coefficients [$/K]
+alphaF = -2.0e-5 / beta  # Fuel Doppler coefficient (~ -2.0 pcm/K)
+alphaM = -3.0e-5 / beta  # Moderator/coolant temperature coefficient (~ -3.0 pcm/K)
+alphaT = alphaF  # Backward-compatible alias for fuel coefficient
 
 # Number of delayed neutron groups
 NUM_GROUPS = 6
@@ -75,8 +78,16 @@ N238_0 = 2.21e22     # U-238 number density [atoms/cm^3] (assumed constant for s
 N239Pu_0 = 0.0       # Initial Pu-239 (none at fresh fuel)
 NFP_0 = 0.0          # Initial fission products (none at fresh fuel)
 
-# Fission product yield (lumped)
+# Fission product yield (lumped) and lumped FP thermal absorption cross-section
 Y_FP = 2.0  # ~2 fission products per fission
+sigma_aFP = 50.0 * 1e-24  # Lumped fission product absorption cross-section [cm^2] (50 barns)
+
+# Neutrons per fission for U-235 and Pu-239
+nu_235 = nu  # 2.43
+nu_239 = 2.87
+
+# Core geometry/self-shielding factor linking fuel number densities to homogenized Sigma_f0
+FISSILE_GEOM_FACTOR = Sigma_f0 / (sigma_f235 * N235_0)
 
 # Heavy metal mass for burnup calculation
 # M_HM = total heavy metal inventory in kg (U-235 + U-238 initially)
@@ -87,18 +98,20 @@ Y_FP = 2.0  # ~2 fission products per fission
 # Heavy metal mass = 12600 * 0.881 = 11100 kg
 M_HM = 11100.0  # Heavy metal inventory [kg]
 
-# Reactivity coefficients for isotope changes [$/atom/cm^3]
-# These relate number density changes to reactivity changes
-# Burnup reactivity coefficients (scaled down for demo timescales)
-# Real reactors see these effects over months/years; we scale for visualization
-BURNUP_SCALE = 1e-3  # Scale factor to slow down burnup reactivity effects
-k_235 = 1.5e-21 / beta * BURNUP_SCALE   # $ per (atom/cm^3) for U-235
-k_239 = 2.0e-21 / beta * BURNUP_SCALE   # $ per (atom/cm^3) for Pu-239 (higher due to higher eta)
-k_FP = 5.0e-23 / beta * BURNUP_SCALE    # $ per (atom/cm^3) for fission products (parasitic absorption)
+# ============================================================================
+# Post-SCRAM Decay Heat Parameters (3 exponential precursor groups)
+# ============================================================================
+# Total steady-state decay heat fraction = sum(DECAY_HEAT_FRACTIONS) = 6.5% of fission power
+DECAY_HEAT_FRACTIONS = np.array([0.025, 0.022, 0.018])  # short, medium, long groups
+DECAY_HEAT_LAMBDAS = np.array([0.07, 0.0046, 1.9e-4])   # decay constants [1/s]
+DECAY_HEAT_TOTAL_FRAC = float(np.sum(DECAY_HEAT_FRACTIONS))
+NUM_DECAY_GROUPS = len(DECAY_HEAT_FRACTIONS)
 
 # Define all terms in list S[]
-# S = [neutrons/cc, C1, C2, C3, C4, C5, C6, fuelT, coolantT, rodPosition, I135, Xe135, Nd149, Pm149, Sm149, N235, N238, N239Pu, NFP, Burnup]
-# Indices: 0=n, 1-6=C1-C6, 7=Tfuel, 8=Tcoolant, 9=rod, 10=I135, 11=Xe135, 12=Nd149, 13=Pm149, 14=Sm149, 15=N235, 16=N238, 17=N239Pu, 18=NFP, 19=Burnup
+# S = [neutrons/cc, C1..C6, fuelT, coolantT, rodPosition, I135, Xe135, Nd149, Pm149, Sm149,
+#      N235, N238, N239Pu, NFP, Burnup, D1, D2, D3]
+# Indices: 0=n, 1-6=C1-C6, 7=Tfuel, 8=Tcoolant, 9=rod, 10=I135, 11=Xe135, 12=Nd149,
+#          13=Pm149, 14=Sm149, 15=N235, 16=N238, 17=N239Pu, 18=NFP, 19=Burnup, 20-22=D1-D3 (decay heat [W])
 
 def dndt(S, t, reactivity):
     """
@@ -137,6 +150,14 @@ def dCdt(S, t, group_index):
         return Cdot
 
 
+def macroSigmaF(N235=N235_0, N239Pu=N239Pu_0):
+    """
+    Effective macroscopic fission cross-section [1/cm] coupled directly to
+    U-235 and Pu-239 concentrations.
+    """
+    return max(FISSILE_GEOM_FACTOR * (sigma_f235 * max(N235, 0.0) + sigma_f239 * max(N239Pu, 0.0)), 1e-12)
+
+
 def dIdt(S, t):
     """
     Time derivative of Iodine-135 concentration.
@@ -146,9 +167,10 @@ def dIdt(S, t):
     n = S[0]  # neutron density
     I = S[10]  # I-135 concentration
     phi = eta * n * v  # neutron flux [n/cm^2-s]
+    sigma_f_curr = macroSigmaF(S[15], S[17])
 
     # Production from fission: gamma_I * Sigma_f * phi
-    production = gamma_I * Sigma_f * phi
+    production = gamma_I * sigma_f_curr * phi
 
     # Decay: lambda_I * I
     decay = lambda_I * I
@@ -167,9 +189,10 @@ def dXdt(S, t):
     I = S[10]  # I-135 concentration
     X = S[11]  # Xe-135 concentration
     phi = eta * n * v  # neutron flux [n/cm^2-s]
+    sigma_f_curr = macroSigmaF(S[15], S[17])
 
     # Direct production from fission
-    direct_production = gamma_X * Sigma_f * phi
+    direct_production = gamma_X * sigma_f_curr * phi
 
     # Production from I-135 decay
     from_iodine = lambda_I * I
@@ -192,9 +215,10 @@ def dNddt(S, t):
     n = S[0]  # neutron density
     Nd = S[12]  # Nd-149 concentration
     phi = eta * n * v  # neutron flux [n/cm^2-s]
+    sigma_f_curr = macroSigmaF(S[15], S[17])
 
     # Production from fission
-    production = gamma_Nd * Sigma_f * phi
+    production = gamma_Nd * sigma_f_curr * phi
 
     # Decay to Pm-149
     decay = lambda_Nd * Nd
@@ -322,42 +346,71 @@ def dNFPdt(S, t):
 def dBdt(S, t):
     """
     Time derivative of burnup.
-    Burnup = integrated power / heavy metal mass.
+    Burnup = integrated thermal power / heavy metal mass.
     Units: [MWd/kgU per second]
     """
-    n = S[0]  # neutron density
-    power = qFuel(n)  # power in Watts
-    power_MW = power / 1.0e6  # convert to MW
-    
+    power_MW = qTotal(S) / 1.0e6  # total thermal power (fission + decay heat) in MW
+
     # dB/dt = P(MW) / M_HM(kg) / 86400(s/day)
     # Result in MWd/kgU per second
     return power_MW / (M_HM * 86400.0)
 
 
-def qFuel(n):
+def qFuel(n, N235=N235_0, N239Pu=N239Pu_0):
     """
-    Given neutron population return thermal power [W]
+    Given neutron population and fissile concentrations, return fission power [W].
     """
-    return Vr * VfFuel * (n * v) * Sigma_f * Ef
+    return Vr * VfFuel * (n * v) * macroSigmaF(N235, N239Pu) * Ef
+
+
+def qDecay(S):
+    """
+    Return total post-fission decay heat power [W] from decay-heat groups D1..D3.
+    """
+    if len(S) >= 23:
+        return float(np.sum(np.maximum(S[20:23], 0.0)))
+    return 0.0
+
+
+def qTotal(S):
+    """
+    Return total thermal power [W] deposited in fuel:
+    prompt fission heat (1 - DECAY_HEAT_TOTAL_FRAC) + decay heat D1..D3.
+    At steady state with constant fission power, qTotal equals qFuel.
+    """
+    q_fiss = qFuel(S[0], S[15], S[17])
+    if len(S) >= 23:
+        return (1.0 - DECAY_HEAT_TOTAL_FRAC) * q_fiss + qDecay(S)
+    return q_fiss
+
+
+def dDdt(S, t, group_index):
+    """
+    Time derivative of decay-heat power for group `group_index` (0..2) [W/s].
+    """
+    q_fiss = qFuel(S[0], S[15], S[17])
+    D_curr = S[20 + group_index]
+    return DECAY_HEAT_LAMBDAS[group_index] * (DECAY_HEAT_FRACTIONS[group_index] * q_fiss - D_curr)
 
 
 def dTfdt(S, t, mdotC):
     """
     Time derivative of fuel temperature with improved heat transfer.
-    Uses temperature-dependent properties and Dittus-Boelter correlation.
+    Uses temperature-dependent properties, Dittus-Boelter correlation,
+    and total fuel power (prompt fission + decay heat).
     """
     # Temperature-dependent UO2 heat capacity (J/g*K)
     T_fuel = S[7]  # fuel temperature at index 7
     CpUO2 = 0.2455 + 5.86e-5 * (T_fuel - 273.15)  # temperature dependent
     densityUO2 = 10.5  # g/cc (consistent with M_HM UO2 inventory)
-    
+
     # Improved heat transfer coefficient using flow-dependent correlation
     # Dittus-Boelter-like correlation: h = h0 * (mdot/mdot0)^0.8
     h0 = 1.5  # W/cm^2*K baseline heat transfer coefficient
     mdot0 = 1000.e3  # reference flow rate
     h = h0 * (mdotC / mdot0) ** 0.8
-    
-    return (qFuel(S[0]) - Ac * h * (S[7] - S[8])) / (densityUO2 * VfFuel * Vr * CpUO2)
+
+    return (qTotal(S) - Ac * h * (S[7] - S[8])) / (densityUO2 * VfFuel * Vr * CpUO2)
 
 
 def dTcdt(S, t, mdotC):
@@ -400,14 +453,16 @@ def intRodWorth(h1, h2):
 
 def rho(S, t, hrate, deltaT):
     """
-    Total reactivity including temperature, control rod, Xenon-135, Samarium-149 poisoning,
-    and burnup-induced reactivity from isotope depletion.
-    Reactivity in units of Dollars  (deltaK / Beta)
-    Takes control rod movement rate in (%/s)
+    Total reactivity including fuel Doppler, moderator/coolant temperature,
+    control rod, Xenon-135, Samarium-149 poisoning, and burnup-induced reactivity
+    from isotope depletion.
+    Reactivity in units of Dollars (deltaK / Beta).
     """
-    # Temperature reactivity feedback
-    rho_temp = alphaT * (S[7] - Tin)
-    
+    # Temperature reactivity feedback: fuel Doppler + moderator/coolant
+    rho_fuel = alphaF * (S[7] - Tin)
+    rho_coolant = alphaM * (S[8] - Tin)
+    rho_temp = rho_fuel + rho_coolant
+
     # Control rod reactivity
     # Physical interpretation:
     #   - RHO_EXCESS = core excess reactivity with NO rods inserted ($5.0)
@@ -415,57 +470,119 @@ def rho(S, t, hrate, deltaT):
     #   - At h=100 (fully withdrawn): rho_rod = RHO_EXCESS - 0 = +$5.0
     #   - At h=0 (fully inserted): rho_rod = RHO_EXCESS - $10.0 = -$5.0 (subcritical)
     rho_rod = RHO_EXCESS - intRodWorth(S[9], 100.)
-    
-    # Xenon-135 poisoning reactivity (always negative)
-    X = S[11]  # Xe-135 concentration
-    rho_Xe = -(sigma_aX * eta * X) / (nu * Sigma_f * beta)
-    
-    # Samarium-149 poisoning reactivity (always negative)
-    Sm = S[14]  # Sm-149 concentration
-    rho_Sm = -(sigma_aSm * eta * Sm) / (nu * Sigma_f * beta)
-    
-    # Burnup-induced reactivity from isotope changes (scaled for demo timescales)
-    # Positive contribution: Pu-239 buildup adds reactivity
-    # Negative contributions: U-235 depletion and FP buildup remove reactivity
+
     N235 = S[15]
     N239Pu = S[17]
     NFP = S[18]
-    rho_burnup = k_235 * (N235 - N235_0) + k_239 * (N239Pu - N239Pu_0) - k_FP * NFP
-    
+    sigma_f_curr = macroSigmaF(N235, N239Pu)
+
+    # Xenon-135 poisoning reactivity (always negative)
+    X = S[11]  # Xe-135 concentration
+    rho_Xe = -(sigma_aX * eta * X) / (nu * sigma_f_curr * beta)
+
+    # Samarium-149 poisoning reactivity (always negative)
+    Sm = S[14]  # Sm-149 concentration
+    rho_Sm = -(sigma_aSm * eta * Sm) / (nu * sigma_f_curr * beta)
+
+    # Direct physical burnup reactivity from fissile inventory & lumped FP absorption
+    delta_Sigma_f235 = FISSILE_GEOM_FACTOR * sigma_f235 * (N235 - N235_0)
+    delta_Sigma_f239 = FISSILE_GEOM_FACTOR * sigma_f239 * (N239Pu - N239Pu_0)
+    delta_Sigma_aFP = FISSILE_GEOM_FACTOR * sigma_aFP * NFP
+    rho_burnup = (
+        delta_Sigma_f235
+        + (nu_239 / nu_235) * delta_Sigma_f239
+        - delta_Sigma_aFP / nu_235
+    ) / (Sigma_f0 * beta)
+
     return rho_temp + rho_rod + rho_Xe + rho_Sm + rho_burnup
 
 
 def reactorSystem(S, t, hrate, deltaT, mdotC=1000.e3):
     """
     Complete reactor system with 6 delayed neutron groups, Xenon-135, Samarium-149 poisoning,
-    fuel isotope depletion, and burnup tracking.
-    State vector S = [n, C1-C6, Tfuel, Tcoolant, rodPosition, I135, Xe135, Nd149, Pm149, Sm149, N235, N238, N239Pu, NFP, Burnup]
-    Total: 20 state variables
+    fuel isotope depletion, burnup tracking, and 3 decay-heat groups.
+    State vector S = [n, C1-C6, Tfuel, Tcoolant, rodPosition, I135, Xe135, Nd149, Pm149, Sm149,
+                      N235, N238, N239Pu, NFP, Burnup, D1, D2, D3]
+    Total: 23 state variables
     """
-    reactivity = rho(S, t, hrate, deltaT)
-    
-    # Build derivative vector
-    dSdt = [dndt(S, t, reactivity)]
-    
-    # Add all 6 precursor group derivatives
-    for i in range(NUM_GROUPS):
-        dSdt.append(dCdt(S, t, i))
-    
-    # Add temperature, rod position, xenon, samarium, isotopes, and burnup dynamics
-    dSdt.extend([
-        dTfdt(S, t, mdotC),
-        dTcdt(S, t, mdotC),
-        hrate,
-        dIdt(S, t),
-        dXdt(S, t),
-        dNddt(S, t),
-        dPmdt(S, t),
-        dSmdt(S, t),
-        dN235dt(S, t),
-        dN238dt(S, t),
-        dN239Pudt(S, t),
-        dNFPdt(S, t),
-        dBdt(S, t)
-    ])
-    
+    n = S[0]
+    C = S[1:7]
+    T_fuel = S[7]
+    T_coolant = S[8]
+    rod = S[9]
+    I = S[10]
+    X = S[11]
+    Nd = S[12]
+    Pm = S[13]
+    Sm = S[14]
+    N235 = S[15]
+    N238 = S[16]
+    N239Pu = S[17]
+    NFP = S[18]
+
+    sigma_f_curr = max(FISSILE_GEOM_FACTOR * (sigma_f235 * max(N235, 0.0) + sigma_f239 * max(N239Pu, 0.0)), 1e-12)
+
+    # Reactivity ($)
+    rho_temp = alphaF * (T_fuel - Tin) + alphaM * (T_coolant - Tin)
+    rho_rod = RHO_EXCESS - (-0.5 * ROD_WORTH_TOTAL * (np.cos(np.pi) - np.cos(np.pi * rod / 100.0)))
+    rho_Xe = -(sigma_aX * eta * X) / (nu * sigma_f_curr * beta)
+    rho_Sm = -(sigma_aSm * eta * Sm) / (nu * sigma_f_curr * beta)
+    delta_Sigma_f235 = FISSILE_GEOM_FACTOR * sigma_f235 * (N235 - N235_0)
+    delta_Sigma_f239 = FISSILE_GEOM_FACTOR * sigma_f239 * (N239Pu - N239Pu_0)
+    delta_Sigma_aFP = FISSILE_GEOM_FACTOR * sigma_aFP * NFP
+    rho_burnup = (
+        delta_Sigma_f235
+        + (nu_239 / nu_235) * delta_Sigma_f239
+        - delta_Sigma_aFP / nu_235
+    ) / (Sigma_f0 * beta)
+    reactivity = rho_temp + rho_rod + rho_Xe + rho_Sm + rho_burnup
+
+    dSdt = np.empty(23, dtype=float)
+
+    # Point kinetics
+    delayed_contribution = float(np.dot(lambda_i, C))
+    ndot = beta * (reactivity - 1.0) / Lamb * n + delayed_contribution + S_source
+    dSdt[0] = 0.0 if (n <= 0.0 and ndot < 0.0) else ndot
+
+    Cdot = (beta_i / Lamb) * n - lambda_i * C
+    Cdot = np.where((C < 0.0) & (Cdot < 0.0), 0.0, Cdot)
+    dSdt[1:7] = Cdot
+
+    # Power and decay heat
+    q_fiss = Vr * VfFuel * (n * v) * sigma_f_curr * Ef
+    D = S[20:23]
+    q_decay = float(np.sum(np.maximum(D, 0.0)))
+    q_tot = (1.0 - DECAY_HEAT_TOTAL_FRAC) * q_fiss + q_decay
+
+    # Thermal hydraulics
+    CpUO2 = 0.2455 + 5.86e-5 * (T_fuel - 273.15)
+    CpH2O = 4.2 + 0.001 * (T_coolant - 273.15)
+    h = 1.5 * (mdotC / 1000.e3) ** 0.8
+    q_conv = Ac * h * (T_fuel - T_coolant)
+    dSdt[7] = (q_tot - q_conv) / (10.5 * VfFuel * Vr * CpUO2)
+    dSdt[8] = (q_conv + CpH2O * (Tin - T_coolant) * mdotC) / (1.0 * VfH2O * Vr * CpH2O)
+    dSdt[9] = hrate
+
+    # Fission product poisons
+    phi_p = eta * n
+    phi = phi_p * v
+    dSdt[10] = gamma_I * sigma_f_curr * phi - lambda_I * I
+    dSdt[11] = gamma_X * sigma_f_curr * phi + lambda_I * I - lambda_X * X - sigma_aX * phi * X
+    dSdt[12] = gamma_Nd * sigma_f_curr * phi - lambda_Nd * Nd
+    dSdt[13] = lambda_Nd * Nd - lambda_Pm * Pm - sigma_aPm * phi * Pm
+    dSdt[14] = lambda_Pm * Pm - sigma_aSm * phi * Sm
+
+    # Burnup & fuel isotope depletion
+    fiss_235 = sigma_f235 * phi * N235
+    cap_238 = sigma_c238 * phi * N238
+    fiss_239 = sigma_f239 * phi * N239Pu
+    dSdt[15] = -fiss_235
+    dSdt[16] = -cap_238
+    dSdt[17] = cap_238 - fiss_239
+    dSdt[18] = Y_FP * (fiss_235 + fiss_239)
+    dSdt[19] = (q_tot / 1.0e6) / (M_HM * 86400.0)
+
+    # Decay-heat groups
+    dSdt[20:23] = DECAY_HEAT_LAMBDAS * (DECAY_HEAT_FRACTIONS * q_fiss - D)
+
     return dSdt

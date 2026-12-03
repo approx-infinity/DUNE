@@ -49,6 +49,10 @@ dev = [
     "ruff>=0.4",
     "build>=1.0",
 ]
+docs = [
+    "mkdocs>=1.5,<2.0",
+    "mkdocs-material>=9.5,<10.0",
+]
 
 [project.urls]
 Homepage = "https://github.com/Hridoy-Kabiraj/DUNE"

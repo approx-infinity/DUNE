@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 370" width="920" height="370" role="img" aria-label="Xenon-135 and Samarium-149 Decay Chains">
+  <defs>
+    <style>
+      text { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .title { font-size: 16px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .node-title { font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .node-sub { font-size: 11px; font-weight: 500; fill: #475569; }
+      .leaf { font-size: 12px; font-weight: 600; fill: #1e293b; }
+      .edge-lbl { font-size: 11px; font-weight: 600; fill: #334155; }
+      .sec-lbl { font-size: 12px; font-weight: 700; fill: #334155; letter-spacing: 0.04em; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="918" height="368" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="460" y="28" text-anchor="middle" class="title">Fission Product Poison Decay &amp; Burnout Chains</text>
+  <rect x="20" y="44" width="880" height="150" rx="10" fill="#faf5ff" stroke="#ddd6fe" stroke-width="1.5"/>
+  <text x="36" y="66" class="sec-lbl" style="fill:#6d28d9">XENON-135 CHAIN (TRANSIENT — HOURS)</text>
+  <rect x="36" y="86" width="150" height="50" rx="8" fill="#ffffff" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="111.0" y="106.0" text-anchor="middle" class="node-title" style="fill:#0f172a">U-235 / Pu-239</text>
+  <text x="111.0" y="124.0" text-anchor="middle" class="node-sub">Fission (γI = 0.061)</text>
+  <rect x="246" y="86" width="156" height="50" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="324.0" y="106.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Iodine-135</text>
+  <text x="324.0" y="124.0" text-anchor="middle" class="node-sub">T½ = 6.6 hr</text>
+  <rect x="472" y="86" width="178" height="50" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/>
+  <text x="561.0" y="106.0" text-anchor="middle" class="node-title" style="fill:#5b21b6">Xenon-135</text>
+  <text x="561.0" y="124.0" text-anchor="middle" class="node-sub">σa = 2.6 × 10⁶ barns</text>
+  <rect x="720" y="74" width="162" height="40" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="801.0" y="89.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Cesium-135</text>
+  <text x="801.0" y="107.0" text-anchor="middle" class="node-sub">β-decay (T½ = 9.2 hr)</text>
+  <rect x="720" y="128" width="162" height="42" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="801.0" y="144.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Xenon-136</text>
+  <text x="801.0" y="162.0" text-anchor="middle" class="node-sub">Burnout: σaX · φ · X</text>
+  <line x1="186" y1="111" x2="246" y2="111" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-purple)"/>
+  <line x1="402" y1="111" x2="472" y2="111" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-purple)"/>
+  <text x="437" y="104" text-anchor="middle" class="edge-lbl">λI</text>
+  <path d="M 111 136 L 111 168 L 561 168 L 561 136" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arr-purple)"/>
+  <text x="336" y="162" text-anchor="middle" class="edge-lbl" style="fill:#6d28d9">Direct fission yield (γX = 0.003)</text>
+  <path d="M 650 102 L 720 94" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <path d="M 650 122 L 720 148" fill="none" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+  <rect x="20" y="210" width="880" height="142" rx="10" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+  <text x="36" y="232" class="sec-lbl" style="fill:#c2410c">SAMARIUM-149 CHAIN (PERMANENT — DAYS)</text>
+  <rect x="36" y="254" width="146" height="50" rx="8" fill="#ffffff" stroke="#fb923c" stroke-width="1.5"/>
+  <text x="109.0" y="274.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Fission</text>
+  <text x="109.0" y="292.0" text-anchor="middle" class="node-sub">γNd = 0.011</text>
+  <rect x="226" y="254" width="146" height="50" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="299.0" y="274.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Nd-149</text>
+  <text x="299.0" y="292.0" text-anchor="middle" class="node-sub">T½ = 1.73 hr</text>
+  <rect x="416" y="254" width="152" height="50" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="492.0" y="274.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Pm-149</text>
+  <text x="492.0" y="292.0" text-anchor="middle" class="node-sub">T½ = 53.1 hr</text>
+  <rect x="612" y="254" width="146" height="50" rx="8" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+  <text x="685.0" y="274.0" text-anchor="middle" class="node-title" style="fill:#9a3412">Sm-149</text>
+  <text x="685.0" y="292.0" text-anchor="middle" class="node-sub">Stable (σa = 40.8k b)</text>
+  <rect x="796" y="254" width="90" height="50" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="841.0" y="274.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Sm-150</text>
+  <text x="841.0" y="292.0" text-anchor="middle" class="node-sub">Burnout only</text>
+  <line x1="182" y1="279" x2="226" y2="279" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-amber)"/>
+  <line x1="372" y1="279" x2="416" y2="279" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-amber)"/>
+  <text x="394.0" y="271" text-anchor="middle" class="edge-lbl">λNd</text>
+  <line x1="568" y1="279" x2="612" y2="279" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-amber)"/>
+  <text x="590.0" y="271" text-anchor="middle" class="edge-lbl">λPm</text>
+  <line x1="758" y1="279" x2="796" y2="279" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-amber)"/>
+  <text x="777.0" y="271" text-anchor="middle" class="edge-lbl">σaSm·φ</text>
+  <text x="685" y="330" text-anchor="middle" class="edge-lbl" style="fill:#9a3412">No radioactive decay: Sm-149 builds up after shutdown and remains until restart</text>
+</svg>
