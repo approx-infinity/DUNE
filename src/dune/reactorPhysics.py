@@ -117,9 +117,9 @@ def dndt(S, t, reactivity):
     """
     Time derivative of neutron population with 6 delayed neutron groups
     and external neutron source.
-    
+
     dn/dt = (rho - beta)/Lambda * n + sum(lambda_i * C_i) + S_source
-    
+
     The source term S_source provides a continuous supply of neutrons,
     representing startup sources, spontaneous fission, or (alpha,n) reactions.
     """
@@ -165,15 +165,15 @@ def dIdt(S, t):
     Units: [atoms/cm^3-s]
     """
     n = S[0]  # neutron density
-    I = S[10]  # I-135 concentration
+    I135 = S[10]  # I-135 concentration
     phi = eta * n * v  # neutron flux [n/cm^2-s]
     sigma_f_curr = macroSigmaF(S[15], S[17])
 
     # Production from fission: gamma_I * Sigma_f * phi
     production = gamma_I * sigma_f_curr * phi
 
-    # Decay: lambda_I * I
-    decay = lambda_I * I
+    # Decay: lambda_I * I135
+    decay = lambda_I * I135
 
     return production - decay
 
@@ -186,7 +186,7 @@ def dXdt(S, t):
     Units: [atoms/cm^3-s]
     """
     n = S[0]  # neutron density
-    I = S[10]  # I-135 concentration
+    I135 = S[10]  # I-135 concentration
     X = S[11]  # Xe-135 concentration
     phi = eta * n * v  # neutron flux [n/cm^2-s]
     sigma_f_curr = macroSigmaF(S[15], S[17])
@@ -195,7 +195,7 @@ def dXdt(S, t):
     direct_production = gamma_X * sigma_f_curr * phi
 
     # Production from I-135 decay
-    from_iodine = lambda_I * I
+    from_iodine = lambda_I * I135
 
     # Decay
     decay = lambda_X * X
@@ -280,10 +280,10 @@ def dN235dt(S, t):
     n = S[0]  # neutron density
     N235 = S[15]  # U-235 concentration
     phi = eta * n * v  # neutron flux [n/cm^2-s]
-    
+
     # Depletion by fission
     depletion = sigma_f235 * phi * N235
-    
+
     return -depletion
 
 
@@ -296,10 +296,10 @@ def dN238dt(S, t):
     n = S[0]  # neutron density
     N238 = S[16]  # U-238 concentration
     phi = eta * n * v  # neutron flux [n/cm^2-s]
-    
+
     # Depletion by capture
     depletion = sigma_c238 * phi * N238
-    
+
     return -depletion
 
 
@@ -313,13 +313,13 @@ def dN239Pudt(S, t):
     N238 = S[16]  # U-238 concentration
     N239Pu = S[17]  # Pu-239 concentration
     phi = eta * n * v  # neutron flux [n/cm^2-s]
-    
+
     # Production from U-238 capture
     production = sigma_c238 * phi * N238
-    
+
     # Depletion by fission
     depletion = sigma_f239 * phi * N239Pu
-    
+
     return production - depletion
 
 
@@ -333,13 +333,13 @@ def dNFPdt(S, t):
     N235 = S[15]
     N239Pu = S[17]
     phi = eta * n * v  # neutron flux [n/cm^2-s]
-    
+
     # Production from U-235 fission
     from_U235 = Y_FP * sigma_f235 * phi * N235
-    
+
     # Production from Pu-239 fission
     from_Pu239 = Y_FP * sigma_f239 * phi * N239Pu
-    
+
     return from_U235 + from_Pu239
 
 
@@ -422,12 +422,12 @@ def dTcdt(S, t, mdotC):
     T_coolant = S[8]  # coolant temperature at index 8
     CpH2O = 4.2 + 0.001 * (T_coolant - 273.15)  # J/g*K (pressurized liquid water)
     densityH2O = 1.0  # g/cc
-    
+
     # Use same improved heat transfer coefficient
     h0 = 1.5
     mdot0 = 1000.e3
     h = h0 * (mdotC / mdot0) ** 0.8
-    
+
     return (Ac * h * (S[7] - S[8]) + CpH2O * (Tin - S[8]) * mdotC) / (densityH2O * VfH2O * Vr * CpH2O)
 
 
@@ -510,7 +510,7 @@ def reactorSystem(S, t, hrate, deltaT, mdotC=1000.e3):
     T_fuel = S[7]
     T_coolant = S[8]
     rod = S[9]
-    I = S[10]
+    I135 = S[10]
     X = S[11]
     Nd = S[12]
     Pm = S[13]
@@ -566,8 +566,8 @@ def reactorSystem(S, t, hrate, deltaT, mdotC=1000.e3):
     # Fission product poisons
     phi_p = eta * n
     phi = phi_p * v
-    dSdt[10] = gamma_I * sigma_f_curr * phi - lambda_I * I
-    dSdt[11] = gamma_X * sigma_f_curr * phi + lambda_I * I - lambda_X * X - sigma_aX * phi * X
+    dSdt[10] = gamma_I * sigma_f_curr * phi - lambda_I * I135
+    dSdt[11] = gamma_X * sigma_f_curr * phi + lambda_I * I135 - lambda_X * X - sigma_aX * phi * X
     dSdt[12] = gamma_Nd * sigma_f_curr * phi - lambda_Nd * Nd
     dSdt[13] = lambda_Nd * Nd - lambda_Pm * Pm - sigma_aPm * phi * Pm
     dSdt[14] = lambda_Pm * Pm - sigma_aSm * phi * Sm

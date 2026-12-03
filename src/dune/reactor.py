@@ -7,15 +7,15 @@ from .reactorPhysics import (
     DECAY_HEAT_FRACTIONS,
     N235_0,
     N238_0,
-    N239Pu_0,
     NFP_0,
     Lamb,
+    N239Pu_0,
     S_source,
     beta,
     beta_i,
     lambda_i,
-    qFuel,
     qDecay,
+    qFuel,
     qTotal,
     reactorSystem,
     rho,
@@ -213,12 +213,12 @@ class DUNEReactor(object):
         """
         currentPower = qTotal(self.S) / 1.e6  # Power in MW
         maxPwr = 600.  # Maximum power for scaling
-        
+
         # Normalize power (0 to 1)
         normPwr = abs(currentPower / maxPwr)
         if normPwr > 1.0:
             normPwr = 1.0
-        
+
         # Map to coolant flow rate range
         minFlowRate = 200.e3  # 200 kg/s = 200000 g/s at minimum power
         maxFlowRate = 1200.e3  # 1200 kg/s = 1200000 g/s at maximum power
