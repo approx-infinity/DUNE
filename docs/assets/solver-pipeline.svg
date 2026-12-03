@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 304" width="960" height="304" role="img" aria-label="DUNE Background Solver and GUI Threading Architecture">
+  <defs>
+    <style>
+      text { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .title { font-size: 16px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .node-title { font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .node-sub { font-size: 11px; font-weight: 500; fill: #475569; }
+      .leaf { font-size: 12px; font-weight: 600; fill: #1e293b; }
+      .edge-lbl { font-size: 11px; font-weight: 600; fill: #334155; }
+      .sec-lbl { font-size: 12px; font-weight: 700; fill: #334155; letter-spacing: 0.04em; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="302" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="480" y="28" text-anchor="middle" class="title">DUNE Execution Pipeline: Stiff LSODA Solver &amp; Non-Blocking GUI</text>
+  <rect x="20" y="48" width="920" height="140" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="36" y="70" class="sec-lbl" style="fill:#1d4ed8">BACKGROUND PHYSICS THREAD (_sim_worker, ~100 Hz)</text>
+  <rect x="36" y="86" width="194" height="82" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="133.0" y="114.0" text-anchor="middle" class="node-title" style="fill:#0f172a">timeStep()</text>
+  <text x="133.0" y="132.0" text-anchor="middle" class="node-sub">Split dt = base · speed</text>
+  <text x="133.0" y="147.0" text-anchor="middle" class="node-sub">into 1–4 substeps</text>
+  <rect x="264" y="86" width="206" height="82" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="367.0" y="114.0" text-anchor="middle" class="node-title" style="fill:#0f172a">__preStep()</text>
+  <text x="367.0" y="132.0" text-anchor="middle" class="node-sub">PID / Rod Ctrl / Coolant</text>
+  <text x="367.0" y="147.0" text-anchor="middle" class="node-sub">&amp; SCRAM safety checks</text>
+  <rect x="504" y="86" width="212" height="82" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="610.0" y="114.0" text-anchor="middle" class="node-title" style="fill:#1d4ed8">odeint (LSODA)</text>
+  <text x="610.0" y="132.0" text-anchor="middle" class="node-sub">23-state vectorized RHS</text>
+  <text x="610.0" y="147.0" text-anchor="middle" class="node-sub">rtol=1e-6, scaled atol</text>
+  <rect x="750" y="86" width="174" height="82" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <text x="837.0" y="114.0" text-anchor="middle" class="node-title" style="fill:#0f172a">History Buffer</text>
+  <text x="837.0" y="132.0" text-anchor="middle" class="node-sub">Slice-shift storVals</text>
+  <text x="837.0" y="147.0" text-anchor="middle" class="node-sub">+ optional CSV write</text>
+  <line x1="230" y1="127" x2="264" y2="127" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <line x1="470" y1="127" x2="504" y2="127" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <line x1="716" y1="127" x2="750" y2="127" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <rect x="20" y="210" width="920" height="74" rx="10" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+  <text x="36" y="234" class="sec-lbl" style="fill:#047857">WXPYTHON GUI MAIN THREAD (4 Hz Redraw Timer, Zero Solver Blocking)</text>
+  <text x="36" y="260" class="node-sub">Snapshots visible slice under _sim_lock (&lt;0.1 ms) → updates KPI cards, ControlRodMimic &amp; Matplotlib Line2D artists</text>
+  <line x1="837" y1="168" x2="837" y2="210" stroke="#059669" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arr-green)"/>
+</svg>

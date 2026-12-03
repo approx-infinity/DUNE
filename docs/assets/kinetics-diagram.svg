@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 240" width="880" height="240" role="img" aria-label="Prompt vs Delayed Neutrons and External Source">
+  <defs>
+    <style>
+      text { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .title { font-size: 16px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .node-title { font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .node-sub { font-size: 11px; font-weight: 500; fill: #475569; }
+      .leaf { font-size: 12px; font-weight: 600; fill: #1e293b; }
+      .edge-lbl { font-size: 11px; font-weight: 600; fill: #334155; }
+      .sec-lbl { font-size: 12px; font-weight: 700; fill: #334155; letter-spacing: 0.04em; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="878" height="238" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="440" y="28" text-anchor="middle" class="title">6-Group Point Kinetics Flow</text>
+  <rect x="30" y="88" width="160" height="56" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="110.0" y="111.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Fission Events</text>
+  <text x="110.0" y="129.0" text-anchor="middle" class="node-sub">Rate: Σf · φ</text>
+  <rect x="270" y="52" width="210" height="48" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="375.0" y="71.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Prompt Neutrons (99.35%)</text>
+  <text x="375.0" y="89.0" text-anchor="middle" class="node-sub">Generation time Λ = 10⁻⁴ s</text>
+  <rect x="270" y="120" width="210" height="52" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="375.0" y="141.0" text-anchor="middle" class="node-title" style="fill:#0f172a">6 Precursor Groups C₁..C₆</text>
+  <text x="375.0" y="159.0" text-anchor="middle" class="node-sub">β = 0.65%, T½ = 0.23–55.9 s</text>
+  <rect x="270" y="186" width="210" height="38" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="375.0" y="200.0" text-anchor="middle" class="node-title" style="fill:#0f172a">External Source S_source</text>
+  <text x="375.0" y="218.0" text-anchor="middle" class="node-sub">10⁵ n/cm³/s (startup)</text>
+  <rect x="570" y="88" width="270" height="62" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="705.0" y="114.0" text-anchor="middle" class="node-title" style="fill:#1d4ed8">Neutron Population n(t)</text>
+  <text x="705.0" y="132.0" text-anchor="middle" class="node-sub">dn/dt = β(ρ$ - 1)n/Λ + Σλi·Ci + S</text>
+  <path d="M 190 105 L 270 76" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <path d="M 190 126 L 270 146" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arr-amber)"/>
+  <path d="M 480 76 L 570 108" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <path d="M 480 146 L 570 122" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arr-amber)"/>
+  <path d="M 480 205 L 535 205 L 535 138 L 570 138" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+</svg>

@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 430" width="980" height="430" role="img" aria-label="Exact Reactor Physics Logarithmic Timescales">
+  <defs>
+    <style>
+      text { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .title { font-size: 16px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .node-title { font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .node-sub { font-size: 11px; font-weight: 500; fill: #475569; }
+      .leaf { font-size: 12px; font-weight: 600; fill: #1e293b; }
+      .edge-lbl { font-size: 11px; font-weight: 600; fill: #334155; }
+      .sec-lbl { font-size: 12px; font-weight: 700; fill: #334155; letter-spacing: 0.04em; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="978" height="428" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="490" y="30" text-anchor="middle" class="title">Reactor Physics Timescales — Exact Log₁₀ Scale (10⁻⁴ s to Years)</text>
+  <line x1="248.0" y1="56" x2="248.0" y2="330" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="248.0" y1="325" x2="248.0" y2="335" stroke="#334155" stroke-width="1.5"/>
+  <text x="248.0" y="350" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#1e293b">10⁻⁴ s</text>
+  <text x="248.0" y="364" text-anchor="middle" style="font-size:9.5px;font-weight:500;fill:#64748b">100 µs</text>
+  <line x1="306.0" y1="56" x2="306.0" y2="330" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="306.0" y1="325" x2="306.0" y2="335" stroke="#334155" stroke-width="1.5"/>
+  <text x="306.0" y="350" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#1e293b">10⁻³ s</text>
+  <text x="306.0" y="364" text-anchor="middle" style="font-size:9.5px;font-weight:500;fill:#64748b">1 ms</text>
+  <line x1="364.0" y1="56" x2="364.0" y2="330" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="364.0" y1="325" x2="364.0" y2="335" stroke="#334155" stroke-width="1.5"/>
+  <text x="364.0" y="350" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#1e293b">10⁻² s</text>
+  <text x="364.0" y="364" text-anchor="middle" style="font-size:9.5px;font-weight:500;fill:#64748b">10 ms</text>
+  <line x1="422.0" y1="56" x2="422.0" y2="330" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="422.0" y1="325" x2="422.0" y2="335" stroke="#334155" stroke-width="1.5"/>
+  <text x="422.0" y="350" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#1e293b">0.1 s</text>
+  <line x1="480.0" y1="56" x2="480.0" y2="330" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="480.0" y1="325" x2="480.0" y2="335" stroke="#334155" stroke-width="1.5"/>
+  <text x="480.0" y="350" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#1e293b">1 s</text>
+  <line x1="538.0" y1="56" x2="538.0" y2="330" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="538.0" y1="325" x2="538.0" y2="335" stroke="#334155" stroke-width="1.5"/>
+  <text x="538.0" y="350" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#1e293b">10 s</text>
+  <line x1="596.0" y1="56" x2="596.0" y2="330" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="596.0" y1="325" x2="596.0" y2="335" stroke="#334155" stroke-width="1.5"/>
+  <text x="596.0" y="350" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#1e293b">10² s</text>
+  <text x="596.0" y="364" text-anchor="middle" style="font-size:9.5px;font-weight:500;fill:#64748b">1.7 min</text>
+  <line x1="654.0" y1="56" x2="654.0" y2="330" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="654.0" y1="325" x2="654.0" y2="335" stroke="#334155" stroke-width="1.5"/>
+  <text x="654.0" y="350" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#1e293b">10³ s</text>
+  <text x="654.0" y="364" text-anchor="middle" style="font-size:9.5px;font-weight:500;fill:#64748b">16.7 min</text>
+  <line x1="712.0" y1="56" x2="712.0" y2="330" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="712.0" y1="325" x2="712.0" y2="335" stroke="#334155" stroke-width="1.5"/>
+  <text x="712.0" y="350" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#1e293b">10⁴ s</text>
+  <text x="712.0" y="364" text-anchor="middle" style="font-size:9.5px;font-weight:500;fill:#64748b">2.8 hr</text>
+  <line x1="770.0" y1="56" x2="770.0" y2="330" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="770.0" y1="325" x2="770.0" y2="335" stroke="#334155" stroke-width="1.5"/>
+  <text x="770.0" y="350" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#1e293b">10⁵ s</text>
+  <text x="770.0" y="364" text-anchor="middle" style="font-size:9.5px;font-weight:500;fill:#64748b">27.8 hr</text>
+  <line x1="828.0" y1="56" x2="828.0" y2="330" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="828.0" y1="325" x2="828.0" y2="335" stroke="#334155" stroke-width="1.5"/>
+  <text x="828.0" y="350" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#1e293b">10⁶ s</text>
+  <text x="828.0" y="364" text-anchor="middle" style="font-size:9.5px;font-weight:500;fill:#64748b">11.6 d</text>
+  <line x1="886.0" y1="56" x2="886.0" y2="330" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="886.0" y1="325" x2="886.0" y2="335" stroke="#334155" stroke-width="1.5"/>
+  <text x="886.0" y="350" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#1e293b">10⁷ s</text>
+  <text x="886.0" y="364" text-anchor="middle" style="font-size:9.5px;font-weight:500;fill:#64748b">116 d</text>
+  <line x1="944.0" y1="56" x2="944.0" y2="330" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="944.0" y1="325" x2="944.0" y2="335" stroke="#334155" stroke-width="1.5"/>
+  <text x="944.0" y="350" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#1e293b">10⁸ s</text>
+  <text x="944.0" y="364" text-anchor="middle" style="font-size:9.5px;font-weight:500;fill:#64748b">3.2 yr</text>
+  <line x1="240.0" y1="330" x2="952.0" y2="330" stroke="#334155" stroke-width="2"/>
+  <rect x="14" y="56" width="942" height="32" rx="6" fill="#f8fafc"/>
+  <text x="234" y="76" text-anchor="end" style="font-size:12px;font-weight:700;fill:#0f172a">Prompt Neutrons</text>
+  <rect x="248.0" y="64" width="126.8" height="16" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <circle cx="248.0" cy="72" r="3.2" fill="#2563eb"/>
+  <circle cx="374.8" cy="72" r="3.2" fill="#2563eb"/>
+  <text x="384.8" y="76" text-anchor="start" style="font-size:11px;font-weight:600;fill:#2563eb">Λ = 10⁻⁴ s (generation) → 15.4 ms (Λ/β prompt jump)</text>
+  <text x="234" y="112" text-anchor="end" style="font-size:12px;font-weight:700;fill:#0f172a">Delayed Precursors (C₁–C₆)</text>
+  <rect x="443.0" y="100" width="138.4" height="16" rx="8" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
+  <circle cx="443.0" cy="108" r="3.2" fill="#0284c7"/>
+  <circle cx="467.5" cy="108" r="3.2" fill="#0284c7"/>
+  <circle cx="501.0" cy="108" r="3.2" fill="#0284c7"/>
+  <circle cx="526.1" cy="108" r="3.2" fill="#0284c7"/>
+  <circle cx="558.6" cy="108" r="3.2" fill="#0284c7"/>
+  <circle cx="581.3" cy="108" r="3.2" fill="#0284c7"/>
+  <text x="591.3" y="112" text-anchor="start" style="font-size:11px;font-weight:600;fill:#0284c7">T½ = 0.23 s – 55.9 s (6 groups)</text>
+  <rect x="14" y="128" width="942" height="32" rx="6" fill="#f8fafc"/>
+  <text x="234" y="148" text-anchor="end" style="font-size:12px;font-weight:700;fill:#0f172a">Fuel Thermal Inertia (τf)</text>
+  <rect x="526.4" y="136" width="31.5" height="16" rx="8" fill="#fecdd3" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="567.9" y="148" text-anchor="start" style="font-size:11px;font-weight:600;fill:#e11d48">~6.3 – 22 s (flow-dependent h ∝ mdot⁰·⁸)</text>
+  <text x="234" y="184" text-anchor="end" style="font-size:12px;font-weight:700;fill:#0f172a">Decay Heat Groups (D₁–D₃)</text>
+  <rect x="537.7" y="172" width="148.9" height="16" rx="8" fill="#fde68a" stroke="#d97706" stroke-width="1.8"/>
+  <circle cx="537.7" cy="180" r="3.2" fill="#d97706"/>
+  <circle cx="606.3" cy="180" r="3.2" fill="#d97706"/>
+  <circle cx="686.6" cy="180" r="3.2" fill="#d97706"/>
+  <text x="696.6" y="184" text-anchor="start" style="font-size:11px;font-weight:600;fill:#d97706">T½ = 9.9 s, 2.5 min, 1.01 hr</text>
+  <rect x="14" y="200" width="942" height="32" rx="6" fill="#f8fafc"/>
+  <text x="234" y="220" text-anchor="end" style="font-size:12px;font-weight:700;fill:#0f172a">I-135 / Xe-135 Poison Chain</text>
+  <rect x="733.8" y="208" width="48.4" height="16" rx="8" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.8"/>
+  <circle cx="733.8" cy="216" r="3.2" fill="#7c3aed"/>
+  <circle cx="742.2" cy="216" r="3.2" fill="#7c3aed"/>
+  <text x="723.8" y="220" text-anchor="end" style="font-size:11px;font-weight:600;fill:#7c3aed">6.6–9.2 hr T½ (~45 hr eq.)</text>
+  <text x="234" y="256" text-anchor="end" style="font-size:12px;font-weight:700;fill:#0f172a">Pm-149 / Sm-149 Chain</text>
+  <rect x="700.1" y="244" width="106.8" height="16" rx="8" fill="#fed7aa" stroke="#ea580c" stroke-width="1.8"/>
+  <circle cx="700.1" cy="252" r="3.2" fill="#ea580c"/>
+  <circle cx="786.3" cy="252" r="3.2" fill="#ea580c"/>
+  <text x="690.1" y="256" text-anchor="end" style="font-size:11px;font-weight:600;fill:#ea580c">1.73–53.1 hr T½ (~5 d eq.)</text>
+  <rect x="14" y="272" width="942" height="32" rx="6" fill="#f8fafc"/>
+  <text x="234" y="292" text-anchor="end" style="font-size:12px;font-weight:700;fill:#0f172a">Fuel Burnup &amp; Pu-239</text>
+  <rect x="766.3" y="280" width="176.3" height="16" rx="8" fill="#a7f3d0" stroke="#059669" stroke-width="1.8"/>
+  <text x="756.3" y="292" text-anchor="end" style="font-size:11px;font-weight:600;fill:#059669">Days → Months / Multi-Year Cycle</text>
+  <rect x="248.0" y="382" width="344.0" height="26" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="420.0" y="399" text-anchor="middle" class="edge-lbl" style="fill:#1d4ed8">1x / 10x: Kinetics, Feedback &amp; SCRAM</text>
+  <rect x="600.0" y="382" width="344.0" height="26" rx="6" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="772.0" y="399" text-anchor="middle" class="edge-lbl" style="fill:#6d28d9">100x / 1000x: Decay Heat, Poisons &amp; Burnup</text>
+</svg>

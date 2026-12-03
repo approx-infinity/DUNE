@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 560" width="1080" height="560" role="img" aria-label="DUNE Reactor Physics Mind Map">
+  <defs>
+    <style>
+      text { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .title { font-size: 16px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .node-title { font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .node-sub { font-size: 11px; font-weight: 500; fill: #475569; }
+      .leaf { font-size: 12px; font-weight: 600; fill: #1e293b; }
+      .edge-lbl { font-size: 11px; font-weight: 600; fill: #334155; }
+      .sec-lbl { font-size: 12px; font-weight: 700; fill: #334155; letter-spacing: 0.04em; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="1078" height="558" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="540" y="30" text-anchor="middle" class="title">DUNE Physics Architecture — Mind Map</text>
+  <rect x="445" y="245" width="190" height="74" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="540" y="276" text-anchor="middle" style="font-size:15px;font-weight:700;fill:#1e3a8a">DUNE Reactor Core</text>
+  <text x="540" y="297" text-anchor="middle" class="node-sub">23-State Coupled ODE System</text>
+  <path d="M 445 282.0 C 431.5 282.0, 431.5 116.0, 418 116.0" fill="none" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M 266 116.0 C 256.0 116.0, 256.0 68.0, 246 68.0" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="14" y="54" width="232" height="28" rx="6" fill="#f8fafc" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="130.0" y="72" text-anchor="middle" class="leaf">6-Group Point Kinetics (n, C₁–C₆)</text>
+  <path d="M 266 116.0 C 256.0 116.0, 256.0 100.0, 246 100.0" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="14" y="86" width="232" height="28" rx="6" fill="#f8fafc" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="130.0" y="104" text-anchor="middle" class="leaf">Prompt (Λ = 10⁻⁴ s) vs Delayed</text>
+  <path d="M 266 116.0 C 256.0 116.0, 256.0 132.0, 246 132.0" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="14" y="118" width="232" height="28" rx="6" fill="#f8fafc" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="130.0" y="136" text-anchor="middle" class="leaf">External Source (10⁵ n/cm³/s)</text>
+  <path d="M 266 116.0 C 256.0 116.0, 256.0 164.0, 246 164.0" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="14" y="150" width="232" height="28" rx="6" fill="#f8fafc" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="130.0" y="168" text-anchor="middle" class="leaf">Dollar Reactivity (ρ / β)</text>
+  <rect x="266" y="96" width="152" height="40" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="342.0" y="121.0" text-anchor="middle" class="node-title" style="fill:#2563eb">Neutronics</text>
+  <path d="M 445 282.0 C 431.5 282.0, 431.5 284.0, 418 284.0" fill="none" stroke="#e11d48" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M 266 284.0 C 256.0 284.0, 256.0 232.0, 246 232.0" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="14" y="218" width="232" height="28" rx="6" fill="#f8fafc" stroke="#e11d48" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="130.0" y="236" text-anchor="middle" class="leaf">Prompt Fission Heating (93.5%)</text>
+  <path d="M 266 284.0 C 256.0 284.0, 256.0 264.0, 246 264.0" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="14" y="250" width="232" height="28" rx="6" fill="#f8fafc" stroke="#e11d48" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="130.0" y="268" text-anchor="middle" class="leaf">Fuel &amp; Coolant Energy Balance</text>
+  <path d="M 266 284.0 C 256.0 284.0, 256.0 296.0, 246 296.0" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="14" y="282" width="232" height="28" rx="6" fill="#f8fafc" stroke="#e11d48" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="130.0" y="300" text-anchor="middle" class="leaf">Dittus-Boelter (h ∝ mdot⁰·⁸)</text>
+  <path d="M 266 284.0 C 256.0 284.0, 256.0 328.0, 246 328.0" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="14" y="314" width="232" height="28" rx="6" fill="#f8fafc" stroke="#e11d48" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="130.0" y="332" text-anchor="middle" class="leaf">Doppler αF &amp; Moderator αM</text>
+  <rect x="266" y="264" width="152" height="40" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+  <text x="342.0" y="289.0" text-anchor="middle" class="node-title" style="fill:#e11d48">Thermal-Hydraulics</text>
+  <path d="M 445 282.0 C 431.5 282.0, 431.5 452.0, 418 452.0" fill="none" stroke="#d97706" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M 266 452.0 C 256.0 452.0, 256.0 408.0, 246 408.0" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="14" y="394" width="232" height="28" rx="6" fill="#f8fafc" stroke="#d97706" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="130.0" y="412" text-anchor="middle" class="leaf">3 Exponential Groups (D₁–D₃)</text>
+  <path d="M 266 452.0 C 256.0 452.0, 256.0 440.0, 246 440.0" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="14" y="426" width="232" height="28" rx="6" fill="#f8fafc" stroke="#d97706" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="130.0" y="444" text-anchor="middle" class="leaf">6.5% Post-SCRAM Thermal Power</text>
+  <path d="M 266 452.0 C 256.0 452.0, 256.0 472.0, 246 472.0" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="14" y="458" width="232" height="28" rx="6" fill="#f8fafc" stroke="#d97706" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="130.0" y="476" text-anchor="middle" class="leaf">Continued Cooling Requirement</text>
+  <rect x="266" y="432" width="152" height="40" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="342.0" y="457.0" text-anchor="middle" class="node-title" style="fill:#d97706">Decay Heat</text>
+  <path d="M 635 282.0 C 648.5 282.0, 648.5 116.0, 662 116.0" fill="none" stroke="#7c3aed" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M 814 116.0 C 824.0 116.0, 824.0 78.0, 834 78.0" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="834" y="64" width="232" height="28" rx="6" fill="#f8fafc" stroke="#7c3aed" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="950.0" y="82" text-anchor="middle" class="leaf">I-135 → Xe-135 (2.6M barns)</text>
+  <path d="M 814 116.0 C 824.0 116.0, 824.0 110.0, 834 110.0" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="834" y="96" width="232" height="28" rx="6" fill="#f8fafc" stroke="#7c3aed" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="950.0" y="114" text-anchor="middle" class="leaf">Shutdown Xenon Peak Dead-Time</text>
+  <path d="M 814 116.0 C 824.0 116.0, 824.0 142.0, 834 142.0" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="834" y="128" width="232" height="28" rx="6" fill="#f8fafc" stroke="#7c3aed" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="950.0" y="146" text-anchor="middle" class="leaf">Nd-149 → Pm-149 → Sm-149</text>
+  <path d="M 814 116.0 C 824.0 116.0, 824.0 174.0, 834 174.0" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="834" y="160" width="232" height="28" rx="6" fill="#f8fafc" stroke="#7c3aed" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="950.0" y="178" text-anchor="middle" class="leaf">Stable Sm-149 Burnout Only</text>
+  <rect x="662" y="96" width="152" height="40" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="738.0" y="121.0" text-anchor="middle" class="node-title" style="fill:#7c3aed">Fission Poisons</text>
+  <path d="M 635 282.0 C 648.5 282.0, 648.5 284.0, 662 284.0" fill="none" stroke="#059669" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M 814 284.0 C 824.0 284.0, 824.0 232.0, 834 232.0" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="834" y="218" width="232" height="28" rx="6" fill="#f8fafc" stroke="#059669" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="950.0" y="236" text-anchor="middle" class="leaf">U-235 Fission Depletion</text>
+  <path d="M 814 284.0 C 824.0 284.0, 824.0 264.0, 834 264.0" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="834" y="250" width="232" height="28" rx="6" fill="#f8fafc" stroke="#059669" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="950.0" y="268" text-anchor="middle" class="leaf">U-238 → Pu-239 Breeding</text>
+  <path d="M 814 284.0 C 824.0 284.0, 824.0 296.0, 834 296.0" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="834" y="282" width="232" height="28" rx="6" fill="#f8fafc" stroke="#059669" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="950.0" y="300" text-anchor="middle" class="leaf">Lumped Fission Products</text>
+  <path d="M 814 284.0 C 824.0 284.0, 824.0 328.0, 834 328.0" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="834" y="314" width="232" height="28" rx="6" fill="#f8fafc" stroke="#059669" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="950.0" y="332" text-anchor="middle" class="leaf">Coupled Σf &amp; Burnup Reactivity</text>
+  <rect x="662" y="264" width="152" height="40" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="738.0" y="289.0" text-anchor="middle" class="node-title" style="fill:#059669">Fuel Burnup</text>
+  <path d="M 635 282.0 C 648.5 282.0, 648.5 452.0, 662 452.0" fill="none" stroke="#0284c7" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M 814 452.0 C 824.0 452.0, 824.0 408.0, 834 408.0" fill="none" stroke="#0284c7" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="834" y="394" width="232" height="28" rx="6" fill="#f8fafc" stroke="#0284c7" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="950.0" y="412" text-anchor="middle" class="leaf">Sinusoidal Control Rod Worth</text>
+  <path d="M 814 452.0 C 824.0 452.0, 824.0 440.0, 834 440.0" fill="none" stroke="#0284c7" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="834" y="426" width="232" height="28" rx="6" fill="#f8fafc" stroke="#0284c7" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="950.0" y="444" text-anchor="middle" class="leaf">PID Power &amp; Flow Controllers</text>
+  <path d="M 814 452.0 C 824.0 452.0, 824.0 472.0, 834 472.0" fill="none" stroke="#0284c7" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="834" y="458" width="232" height="28" rx="6" fill="#f8fafc" stroke="#0284c7" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="950.0" y="476" text-anchor="middle" class="leaf">SCRAM Limits (1700 K / 700 K)</text>
+  <rect x="662" y="432" width="152" height="40" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="738.0" y="457.0" text-anchor="middle" class="node-title" style="fill:#0284c7">Control &amp; Safety</text>
+</svg>

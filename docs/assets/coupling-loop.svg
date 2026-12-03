@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 520" width="980" height="520" role="img" aria-label="DUNE Closed-Loop Physics Coupling Diagram">
+  <defs>
+    <style>
+      text { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .title { font-size: 16px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .node-title { font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .node-sub { font-size: 11px; font-weight: 500; fill: #475569; }
+      .leaf { font-size: 12px; font-weight: 600; fill: #1e293b; }
+      .edge-lbl { font-size: 11px; font-weight: 600; fill: #334155; }
+      .sec-lbl { font-size: 12px; font-weight: 700; fill: #334155; letter-spacing: 0.04em; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="978" height="518" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="490" y="28" text-anchor="middle" class="title">Closed-Loop Coupling Across Neutronics, Thermal-Hydraulics, Poisons &amp; Burnup</text>
+  <text x="20" y="50" class="sec-lbl" style="fill:#2563eb">1. FORWARD NEUTRONICS PATH</text>
+  <rect x="20" y="62" width="152" height="54" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="96.0" y="84.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Control Rods</text>
+  <text x="96.0" y="102.0" text-anchor="middle" class="node-sub">Position h(t) [0–100%]</text>
+  <rect x="206" y="62" width="180" height="54" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="296.0" y="84.0" text-anchor="middle" class="node-title" style="fill:#1d4ed8">Total Reactivity ρ_D</text>
+  <text x="296.0" y="102.0" text-anchor="middle" class="node-sub">Sum of 6 contributions [$]</text>
+  <rect x="420" y="62" width="178" height="54" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="509.0" y="84.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Point Kinetics</text>
+  <text x="509.0" y="102.0" text-anchor="middle" class="node-sub">n, C₁..C₆ + Source S</text>
+  <rect x="632" y="62" width="144" height="54" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="704.0" y="84.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Neutron Flux φ</text>
+  <text x="704.0" y="102.0" text-anchor="middle" class="node-sub">φ = η · n · v</text>
+  <rect x="810" y="62" width="144" height="54" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="882.0" y="84.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Fission Power</text>
+  <text x="882.0" y="102.0" text-anchor="middle" class="node-sub">Q_fiss ∝ φ · Σf</text>
+  <line x1="172" y1="89" x2="206" y2="89" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <line x1="386" y1="89" x2="420" y2="89" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <line x1="598" y1="89" x2="632" y2="89" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <line x1="776" y1="89" x2="810" y2="89" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <text x="20" y="176" class="sec-lbl" style="fill:#dc2626">2. ENERGY DEPOSITION &amp; COOLING</text>
+  <rect x="20" y="190" width="182" height="56" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="111.0" y="213.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Decay Heat D₁..D₃</text>
+  <text x="111.0" y="231.0" text-anchor="middle" class="node-sub">6.5% of Q_fiss (post-SCRAM)</text>
+  <rect x="234" y="190" width="190" height="56" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+  <text x="329.0" y="213.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Total Power Q_tot</text>
+  <text x="329.0" y="231.0" text-anchor="middle" class="node-sub">93.5% prompt + ΣD_k</text>
+  <rect x="456" y="190" width="146" height="56" rx="8" fill="#fff1f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="529.0" y="213.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Fuel Temp Tf</text>
+  <text x="529.0" y="231.0" text-anchor="middle" class="node-sub">UO₂ thermal mass</text>
+  <rect x="634" y="190" width="172" height="56" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="720.0" y="213.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Convection h·Ac</text>
+  <text x="720.0" y="231.0" text-anchor="middle" class="node-sub">h ∝ (mdot / mdot₀)^0.8</text>
+  <rect x="836" y="190" width="118" height="56" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="895.0" y="213.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Coolant Tc</text>
+  <text x="895.0" y="231.0" text-anchor="middle" class="node-sub">Tin = 450 K</text>
+  <path d="M 882 116 L 882 146 L 111 146 L 111 190" fill="none" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+  <path d="M 329 146 L 329 190" fill="none" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+  <text x="540" y="140" text-anchor="middle" class="edge-lbl" style="fill:#b45309">Q_fission drives both prompt heating &amp; decay-heat precursors</text>
+  <line x1="202" y1="218" x2="234" y2="218" stroke="#d97706" stroke-width="2" marker-end="url(#arr-amber)"/>
+  <line x1="424" y1="218" x2="456" y2="218" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-red)"/>
+  <line x1="602" y1="218" x2="634" y2="218" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-red)"/>
+  <line x1="806" y1="218" x2="836" y2="218" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <text x="20" y="314" class="sec-lbl" style="fill:#059669">3. REACTIVITY FEEDBACK LOOPS (RETURN TO ρ_D)</text>
+  <rect x="108" y="330" width="244" height="58" rx="8" fill="#fff1f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="230.0" y="354.0" text-anchor="middle" class="node-title" style="fill:#b91c1c">Temperature Feedback</text>
+  <text x="230.0" y="372.0" text-anchor="middle" class="node-sub">αF·(Tf - Tin) + αM·(Tc - Tin) &lt; 0</text>
+  <rect x="386" y="330" width="250" height="58" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="511.0" y="354.0" text-anchor="middle" class="node-title" style="fill:#6d28d9">Fission Product Poisons</text>
+  <text x="511.0" y="372.0" text-anchor="middle" class="node-sub">I→Xe &amp; Nd→Pm→Sm  ⇒  ρXe + ρSm &lt; 0</text>
+  <rect x="670" y="330" width="280" height="58" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="810.0" y="354.0" text-anchor="middle" class="node-title" style="fill:#047857">Fuel Burnup &amp; Coupled Σf</text>
+  <text x="810.0" y="372.0" text-anchor="middle" class="node-sub">U-235, U-238→Pu-239, FP  ⇒  ρ_burnup</text>
+  <path d="M 704 116 L 704 134 L 962 134 L 962 296 L 511 296 L 511 330" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arr-purple)"/>
+  <path d="M 810 296 L 810 330" fill="none" stroke="#059669" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arr-green)"/>
+  <text x="735" y="290" text-anchor="middle" class="edge-lbl" style="fill:#475569">Flux φ drives poison &amp; burnup chains</text>
+  <path d="M 529 246 L 529 268 L 194 268 L 194 330" fill="none" stroke="#dc2626" stroke-width="1.6" marker-end="url(#arr-red)"/>
+  <path d="M 895 246 L 895 278 L 266 278 L 266 330" fill="none" stroke="#0284c7" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <path d="M 230 388 L 230 446" fill="none" stroke="#dc2626" stroke-width="2"/>
+  <path d="M 511 388 L 511 446" fill="none" stroke="#7c3aed" stroke-width="2"/>
+  <path d="M 810 388 L 810 446" fill="none" stroke="#059669" stroke-width="2"/>
+  <path d="M 810 446 L 230 446 L 230 472 L 10 472 L 10 138 L 296 138 L 296 116" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+  <rect x="305" y="458" width="380" height="26" rx="13" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="495" y="475" text-anchor="middle" class="edge-lbl" style="fill:#0f172a">Closed-loop feedback updates ρ_D at every solver substep</text>
+  <path d="M 950 359 L 970 359 L 970 89 L 954 89" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-green)"/>
+</svg>

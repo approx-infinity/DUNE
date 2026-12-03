@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 230" width="880" height="230" role="img" aria-label="Fuel Burnup and Isotope Depletion">
+  <defs>
+    <style>
+      text { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .title { font-size: 16px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .node-title { font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .node-sub { font-size: 11px; font-weight: 500; fill: #475569; }
+      .leaf { font-size: 12px; font-weight: 600; fill: #1e293b; }
+      .edge-lbl { font-size: 11px; font-weight: 600; fill: #334155; }
+      .sec-lbl { font-size: 12px; font-weight: 700; fill: #334155; letter-spacing: 0.04em; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="878" height="228" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="440" y="28" text-anchor="middle" class="title">Isotope Transmutation &amp; Direct Coupling to Σf and Reactivity</text>
+  <rect x="30" y="62" width="160" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="110.0" y="82.0" text-anchor="middle" class="node-title" style="fill:#0f172a">U-235 (σf = 585 b)</text>
+  <text x="110.0" y="100.0" text-anchor="middle" class="node-sub">Initial: 9.84e20 /cm³</text>
+  <rect x="30" y="134" width="160" height="50" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="110.0" y="154.0" text-anchor="middle" class="node-title" style="fill:#0f172a">U-238 (σc = 2.68 b)</text>
+  <text x="110.0" y="172.0" text-anchor="middle" class="node-sub">Initial: 2.21e22 /cm³</text>
+  <rect x="270" y="134" width="176" height="50" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+  <text x="358.0" y="154.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Pu-239 (σf = 750 b)</text>
+  <text x="358.0" y="172.0" text-anchor="middle" class="node-sub">Bred fissile (ν = 2.87)</text>
+  <rect x="270" y="62" width="176" height="50" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+  <text x="358.0" y="82.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Fission Products</text>
+  <text x="358.0" y="100.0" text-anchor="middle" class="node-sub">Y_FP = 2.0, σa = 50 b</text>
+  <rect x="534" y="62" width="310" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="689.0" y="82.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Coupled Macroscopic Σf</text>
+  <text x="689.0" y="100.0" text-anchor="middle" class="node-sub">gf · (σf235·N235 + σf239·N239) → Q_fiss</text>
+  <rect x="534" y="134" width="310" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="689.0" y="154.0" text-anchor="middle" class="node-title" style="fill:#0f172a">Physical ρ_burnup ($)</text>
+  <text x="689.0" y="172.0" text-anchor="middle" class="node-sub">Net fissile gain/loss minus FP absorption</text>
+  <line x1="190" y1="87" x2="270" y2="87" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <line x1="190" y1="159" x2="270" y2="159" stroke="#059669" stroke-width="2" marker-end="url(#arr-green)"/>
+  <line x1="358" y1="134" x2="358" y2="112" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <line x1="446" y1="87" x2="534" y2="87" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <line x1="446" y1="159" x2="534" y2="159" stroke="#059669" stroke-width="2" marker-end="url(#arr-green)"/>
+</svg>

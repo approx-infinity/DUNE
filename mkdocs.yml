@@ -1,0 +1,86 @@
+site_name: DUNE — Nuclear Reactor Simulator
+site_description: >-
+  Educational 6-group point kinetics, thermal-hydraulics, decay heat,
+  fission product poisoning, and fuel burnup simulator.
+site_url: https://approx-infinity.github.io/DUNE/
+repo_url: https://github.com/approx-infinity/DUNE
+repo_name: approx-infinity/DUNE
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  language: en
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue
+      accent: cyan
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue
+      accent: cyan
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - javascripts/figure-zoom.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
+nav:
+  - Home: index.md
+  - Physics Guide:
+      - How Everything Couples: physics/coupling.md
+      - Neutron Point Kinetics: physics/kinetics.md
+      - Thermal-Hydraulics & Feedback: physics/thermal-hydraulics.md
+      - Post-SCRAM Decay Heat: physics/decay-heat.md
+      - Xenon-135 & Samarium-149 Poisons: physics/poisons.md
+      - Fuel Burnup & Isotope Depletion: physics/burnup.md
+  - How DUNE Solves It:
+      - 23-State ODE System & Solver: solver/numerical-methods.md
+      - Control Rods, PID & Safety: solver/control-and-safety.md
+  - User Guide & Labs:
+      - Getting Started & GUI: guide/getting-started.md
+      - Student Lab Experiments: guide/experiments.md
+  - Reference:
+      - Architecture & Code Map: reference/architecture.md
